@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #f3eee4;
+  --color-paper: #fbf8f3;
+  --color-ink: #16241c;
+  --color-pine: #10281f;
+  --color-pine2: #1c3f30;
+  --color-canopy: #1d6a44;
+  --color-moss: #e5f2ea;
+  --color-brass: #9a7040;
+  --color-brasssoft: #f3e6cc;
+  --color-brassink: #6d4c22;
+  --color-clay: #8c3d34;
+  --color-claysoft: #f8e8e4;
+  --color-line: #e2d8c8;
+  --color-muted: #5c6a62;
+  --font-sans: var(--font-outfit), "Segoe UI", sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 420px at 0% -10%, rgba(154, 112, 64, 0.09), transparent 55%),
+    var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: #e7d3b0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brass);
+  outline-offset: 2px;
+}
+
+nav[aria-label="Sectors"] > div {
+  scrollbar-width: none;
+}
+
+nav[aria-label="Sectors"] > div::-webkit-scrollbar {
+  display: none;
+}
+
+input,
+textarea,
+select,
+button {
+  font: inherit;
+}
+
+h1,
+h2,
+.font-display {
+  font-family: var(--font-display);
+}
