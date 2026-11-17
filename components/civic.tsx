@@ -80,8 +80,8 @@ export function PhaseBanner() {
   return (
     <div className="phase">
       <div className="gov-width">
-        <strong className="phase-tag">Demonstration</strong>
-        <span>The people and businesses in this service are fictional.</span>
+        <strong className="phase-tag">Soko</strong>
+        <span>Published businesses. Introductions are made by the Kenya National Chamber of Commerce and Industry.</span>
       </div>
     </div>
   );

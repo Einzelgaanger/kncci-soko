@@ -1,199 +1,143 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { Suspense, useMemo } from "react";
-import { countyOf } from "@/lib/hearing";
-import { useSoko } from "@/lib/store";
-import { FloorScene, MarketStill, SokoMark } from "@/components/mark";
-
-function Marketplace() {
-  const params = useSearchParams();
-  const tab = params.get("tab") ?? "businesses";
-  const sector = params.get("sector") ?? "";
-  const { state } = useSoko();
-  const sectors = [...new Set(state.members.filter((member) => member.published).map((member) => member.sector))].sort();
-  const listed = useMemo(
-    () => state.members.filter((member) => member.published && !member.held && (!sector || member.sector === sector)),
-    [state.members, sector],
-  );
-  const published = state.members.filter((member) => member.published && !member.held).length;
-  return (
-    <div className="mkt">
-      <a className="skip" href="#directory">Skip to the directory</a>
-      <header className="mkt-nav">
-        <div className="mkt-nav-inner">
-          <Link href="/" className="mkt-brand-link">
-            <SokoMark />
-            <span>Soko</span>
-          </Link>
-          <Link href="/signin" className="btn btn-dark">
-            Sign in <span className="node" aria-hidden>→</span>
-          </Link>
-        </div>
-      </header>
-      <section className="mkt-hero">
-        <FloorScene />
-        <div className="hero-shade" />
-        <div className="stall" aria-hidden>
-          <MarketStill />
-        </div>
-        <div className="mkt-hero-copy">
-          <p className="mkt-kicker">KNCCI · Soko</p>
-          <span className="mkt-rule" />
-          <h1>The floor, open for an introduction.</h1>
-          <p className="sub">Published Kenyan businesses. One request to the chamber. The conversation continues after you are introduced.</p>
-          <a className="btn btn-lime" href="#directory">
-            See the directory <span className="node" aria-hidden>↓</span>
-          </a>
-        </div>
-      </section>
-      <div className="mk-slash" />
-      <section className="mkt-section">
-        <h2>Three desks. One record.</h2>
-        <p className="lead">A member publishes. A buyer asks. KNCCI makes the introduction and keeps what was said.</p>
-        <div className="flow">
-          <article>
-            <div className="flow-n">1</div>
-            <h3>Publish</h3>
-            <p>Licences, volume, and place. The public file has no private contact.</p>
-          </article>
-          <article>
-            <div className="flow-n">2</div>
-            <h3>Ask</h3>
-            <p>A buyer names the product, the volume, and the certificates. The shortlist explains itself.</p>
-          </article>
-          <article>
-            <div className="flow-n">3</div>
-            <h3>Introduce</h3>
-            <p>The chamber opens the names. The deal continues off the floor.</p>
-          </article>
-        </div>
-      </section>
-      <section id="directory" className="mkt-section">
-        <h2>Published businesses</h2>
-        <p className="lead">{published} profiles are on the public record. Contact stays with the chamber until an introduction is made.</p>
-        <nav className="tabbar" aria-label="Directory">
-        {[
-          ["businesses", "Businesses"],
-          ["sectors", "Sectors"],
-          ["map", "Map"],
-          ["events", "Events"],
-        ].map(([id, label]) => (
-          <Link key={id} href={id === "businesses" ? (sector ? `/?sector=${sector}` : "/") : `/?tab=${id}`} className={tab === id ? "tab is-on" : "tab"}>
-            {label}
-          </Link>
-        ))}
-      </nav>
-
-        {tab === "businesses" ? (
-          <div className="mt-6">
-            <div className="flex flex-wrap gap-2">
-              <Link href="/" className={!sector ? "chip chip-lake" : "chip chip-ink"}>All</Link>
-              {sectors.map((item) => (
-                <Link key={item} href={`/?sector=${item}`} className={sector === item ? "chip chip-lake" : "chip chip-ink"}>
-                  {item}
-                </Link>
-              ))}
-            </div>
-            <table className="gov-table">
-              <caption>{listed.length} published {sector || "businesses"}</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Business</th>
-                  <th scope="col">Sector</th>
-                  <th scope="col">Place</th>
-                  <th scope="col">Monthly volume</th>
-                </tr>
-              </thead>
-              <tbody>
-                {listed.map((member) => {
-                  const place = state.gazetteer.find((item) => item.id === member.placeId);
-                  const county = state.gazetteer.find((item) => item.id === countyOf(member.placeId, state.gazetteer));
-                  const offer = member.products.find((product) => product.monthlyVolume);
-                  return (
-                    <tr key={member.id}>
-                      <th scope="row"><Link href={`/business/${member.id}`}>{member.name}</Link></th>
-                      <td className="capitalize">{member.sector}</td>
-                      <td>{place?.name}{county ? `, ${county.name}` : ""}</td>
-                      <td>{offer?.monthlyVolume ? `${offer.monthlyVolume.toLocaleString("en-GB")} ${offer.unit}` : "On the profile"}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        ) : null}
-
-        {tab === "sectors" ? (
-          <ul className="directory">
-            {sectors.map((item) => {
-              const count = state.members.filter((member) => member.published && member.sector === item).length;
-              return (
-                <li key={item}>
-                  <Link className="directory-row" href={`/?sector=${item}`}>
-                    <span className="biz-name capitalize">{item}</span>
-                    <span className="text-sm text-muted">{count} published</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        ) : null}
-
-        {tab === "map" ? (
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {state.gazetteer.filter((place) => place.level === "county").map((place) => {
-              const count = state.members.filter((member) => member.published && countyOf(member.placeId, state.gazetteer) === place.id).length;
-              return (
-                <li key={place.id} className="county-tile" style={{ borderLeftColor: count ? "#2F6B4F" : "#D5DBD2" }}>
-                  <span className="font-display text-2xl">{place.name}</span>
-                  <span><span className="figure text-[2rem]">{count}</span> <span className="text-sm text-muted">published</span></span>
-                </li>
-              );
-            })}
-          </ul>
-        ) : null}
-
-        {tab === "events" ? (
-          <ul className="directory">
-            {state.events.filter((event) => event.public || event.status === "past").map((event) => (
-              <li key={event.id} className="directory-row">
-                <span className="directory-main">
-                  <span className="biz-name">{event.name}</span>
-                  <span className="mt-0.5 block text-sm text-muted">{event.venue}</span>
-                </span>
-                <span className="shrink-0 text-sm">{event.dates}</span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </section>
-      <section className="cta-band">
-        <div className="cta-band-inner">
-          <h2>Ask the chamber for an introduction.</h2>
-          <Link href="/signin" className="btn btn-dark">
-            Sign in <span className="node" aria-hidden>→</span>
-          </Link>
-        </div>
-      </section>
-      <footer className="mkt-footer">
-        <div className="mkt-footer-inner">
-          <div>
-            <SokoMark />
-            <h2>Soko</h2>
-          </div>
-          <p>Kenya National Chamber of Commerce and Industry. Demonstration data.</p>
-        </div>
-      </footer>
-    </div>
-  );
-}
+import { PhotoHero, SiteFooter, SiteNav } from "@/components/site";
 
 export default function HomePage() {
   return (
-    <Suspense fallback={<p className="p-8 text-sm">Opening the marketplace…</p>}>
-      <Marketplace />
-    </Suspense>
+    <div className="mkt">
+      <a className="skip" href="#steps">Skip to how it works</a>
+      <SiteNav />
+      <PhotoHero
+        kicker="KNCCI · Soko"
+        title={<>Meet a Kenyan<br />business.</>}
+        sub="Soko is the Chamber’s public floor. A member publishes the business. A buyer or investor searches it. The Kenya National Chamber of Commerce and Industry makes the introduction, and the deal continues in the parties’ own channels."
+      >
+        <Link href="/directory" className="btn btn-lime">
+          See the directory <span className="node" aria-hidden>→</span>
+        </Link>
+        <a href="#steps" className="btn btn-ghost-light">
+          How it works <span className="node" aria-hidden>↓</span>
+        </a>
+      </PhotoHero>
+
+      <section className="mk-problem">
+        <p className="mk-problem__big" aria-hidden>20</p>
+        <div className="mk-wrap mk-problem__grid">
+          <div>
+            <p className="mk-label">Why this floor exists</p>
+            <h2>The fair ends. The introduction should not.</h2>
+          </div>
+          <aside>
+            <p>At a trade fair a buyer meets a stand, takes a card, and the thread is gone by the following week. Soko keeps the published record: what the business sells, the monthly volume, the county, and which certificates are verified, in progress, or not yet started.</p>
+            <p>The private name, phone, and email stay with the Kenya National Chamber of Commerce and Industry until the Chamber has introduced both sides. This site does not take an order and it does not carry the negotiation.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section className="mk-facts">
+        <div className="mk-wrap">
+          <p className="mk-label">The institution behind the floor</p>
+          <h2>The Kenya National Chamber of Commerce and Industry.</h2>
+          <p className="lead">KNCCI is a membership trade-support institution. It is registered as a not-for-profit private company limited by guarantee. Its members run micro, small, medium, and large enterprises. Its public mission is to facilitate and promote a sustainable business environment for economic growth and prosperity. Its vision is a vibrant and prosperous business community.</p>
+          <ul className="mk-factgrid">
+            <li><strong>National office and 47 county chapters.</strong> The national office is on the 2nd floor of Telkom Plaza–Orange House, Ralph Bunche Road, Nairobi. Every county has a chapter a business can join.</li>
+            <li><strong>Trade missions and buyer meetings.</strong> The Chamber leads delegations and arranges business-to-business meetings with buyers, in Kenya and abroad, rather than leaving a member with a stack of cards.</li>
+            <li><strong>Export documents and market information.</strong> Members can get support on export documentation, and the Chamber collects trade and investment information from missions, fairs, and county work.</li>
+            <li><strong>What Soko adds.</strong> A published directory, a request for an introduction that the Chamber controls, and a hearing of what members said, counted by industry, place, and market.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="steps" className="mk-flow">
+        <div className="mk-wrap">
+          <p className="mk-brand">How an introduction is made</p>
+          <h2>Four steps, one record.</h2>
+          <p className="lead">The same file is what a member publishes, what a buyer searches, and what a KNCCI officer uses when deciding whether to introduce the two sides.</p>
+          <div className="mk-rail">
+            <article>
+              <div className="mk-disc">01</div>
+              <h3>Publish</h3>
+              <p>A member puts the business on the public record: the product, the monthly volume, the place, and the status of each licence.</p>
+            </article>
+            <article>
+              <div className="mk-disc">02</div>
+              <h3>Search</h3>
+              <p>A buyer, investor, or partner searches by product, volume, and certificate. The public page still has no phone number.</p>
+            </article>
+            <article>
+              <div className="mk-disc">03</div>
+              <h3>Introduce</h3>
+              <p>The Chamber reviews the request. The member accepts. Both sides then receive each other’s contacts.</p>
+            </article>
+            <article>
+              <div className="mk-disc">04</div>
+              <h3>Hear</h3>
+              <p>Voice notes are cut by industry, place, and market, so a roads problem in one county is not mixed with a certificate problem in one trade.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="who" className="mk-who">
+        <div className="mk-wrap">
+          <p className="mk-label">Who uses Soko</p>
+          <h2>Members, buyers, and the Chamber’s own officers.</h2>
+          <p className="lead">KNCCI is a membership trade-support institution, with a national office in Nairobi and a county chapter in each of Kenya’s 47 counties. Soko is the shared record those three sides use.</p>
+        </div>
+      </section>
+
+      <section className="mk-ribbon">
+        <div className="mk-ribbon__copy">
+          <span className="mk-ribbon__index">01 — Members</span>
+          <h2>A member publishes the business the buyer will actually read.</h2>
+          <p>Honey, dairy, horticulture, fish, coffee, and the rest of the county economy. The public file shows monthly volume and whether a certificate is verified, submitted, in progress, or not started. It does not show a private phone number.</p>
+          <Link href="/about#members" className="mk-textlink">What a member publishes <span className="node" aria-hidden>→</span></Link>
+        </div>
+        <div className="mk-ribbon__media">
+          <img src="/images/ribbon-member.jpg" alt="Jars of honey packed on a wooden table in morning light" />
+        </div>
+      </section>
+      <section className="mk-ribbon is-flip">
+        <div className="mk-ribbon__copy">
+          <span className="mk-ribbon__index">02 — Buyers</span>
+          <h2>A buyer searches, then asks for an introduction.</h2>
+          <p>An international buyer, an investor, or a partner names the product, the volume, and the certificates they need. Soko explains the shortlist. The Kenya National Chamber of Commerce and Industry is the only party that opens the names.</p>
+          <Link href="/directory" className="mk-textlink">Browse published businesses <span className="node" aria-hidden>→</span></Link>
+        </div>
+        <div className="mk-ribbon__media">
+          <img src="/images/ribbon-buyer.jpg" alt="A trade-fair table of honey, fruit, and produce" />
+        </div>
+      </section>
+      <section className="mk-ribbon">
+        <div className="mk-ribbon__copy">
+          <span className="mk-ribbon__index">03 — Chamber</span>
+          <h2>Officers see the introductions and what members said.</h2>
+          <p>The national secretariat and the county chapters hold supply, demand, and the hearing. A complaint about roads in one county can be read across industries. A certificate problem stays with the trade that raised it.</p>
+          <Link href="/about#chamber" className="mk-textlink">What the Chamber hears <span className="node" aria-hidden>→</span></Link>
+        </div>
+        <div className="mk-ribbon__media">
+          <img src="/images/ribbon-chamber.jpg" alt="A meeting table with notebooks and a map" />
+        </div>
+      </section>
+
+      <section className="mk-close">
+        <div className="mk-wrap mk-close-inner">
+          <div>
+            <h2>Request an introduction.</h2>
+            <p>Sign in to a member desk, a buyer desk, or the KNCCI desk. Or start with the published businesses and come back when you are ready to be introduced.</p>
+          </div>
+          <div className="jump">
+            <Link href="/signin" className="btn btn-dark">
+              Sign in <span className="node" aria-hidden>→</span>
+            </Link>
+            <Link href="/directory" className="btn btn-ghost-dark">
+              Directory <span className="node" aria-hidden>→</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+      <SiteFooter />
+    </div>
   );
 }

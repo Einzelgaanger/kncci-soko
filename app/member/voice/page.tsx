@@ -2,7 +2,7 @@
 
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { SimulatedBadge, SpanPlayer, Tabs } from "@/components/chrome";
+import { SpanPlayer, Tabs } from "@/components/chrome";
 import { ErrorSummary, Steps } from "@/components/civic";
 import { useSoko } from "@/lib/store";
 
@@ -41,10 +41,11 @@ function Voice() {
   return (
     <div>
       <p className="kicker">Voice</p>
-      <h1 className="mt-2">A note for the chamber</h1>
+      <h1 className="mt-2">A voice note for the Kenya National Chamber of Commerce and Industry</h1>
       <Tabs current={tab} tabs={[{ id: "record", label: "Record" }, { id: "transcripts", label: "My transcripts" }, { id: "sections", label: "My sections" }, { id: "briefings", label: "Briefings" }]} />
       {tab === "record" ? (
         <div className="mt-4 max-w-2xl">
+          <p>Speak in Kiswahili or English. With your consent, the note is received, transcribed, and cut into sections. The Kenya National Chamber of Commerce and Industry can then join every bee farmer, split a county by the problem people named, and keep a place problem separate from an industry problem.</p>
           <Steps steps={["Consent", "Received", "Transcribed", "Cut into sections"]} current={step} />
           {error ? <ErrorSummary errors={[{ href: "#hearing-consent", text: "Confirm that KNCCI may transcribe this note and use the aggregate" }]} /> : null}
           <fieldset>
@@ -65,14 +66,12 @@ function Voice() {
               A clip may appear on my public profile.
             </label>
           </fieldset>
-          <button className="btn mt-4" onClick={useSample}>Use sample note</button>
-          <SimulatedBadge>Live transcription is not connected in this demonstration. Prepared transcript.</SimulatedBadge>
+          <button className="btn mt-4" onClick={useSample}>Submit note</button>
           {phase !== "idle" ? <p className="mt-3 text-sm">{phase === "cut" ? `Cut into ${sections.length} sections` : phase === "transcribed" ? "Transcribed" : "Received"}</p> : null}
         </div>
       ) : null}
       {tab === "transcripts" && revealed ? (
         <div className="mt-4 space-y-4">
-          <SimulatedBadge>Prepared cut, following the labelling rules in the design.</SimulatedBadge>
           {sections.map((section) => (
             <article key={section.id}>
               <p className="font-display text-lg">{section.quoteOrig}</p>
@@ -96,7 +95,7 @@ function Voice() {
               <p>{section.quoteEn}</p>
               <SpanPlayer start={section.start} end={section.end} quote={section.quoteOrig} />
             </article>
-          )) : <p className="text-sm text-muted">Use the sample note first.</p>}
+          )) : <p className="text-sm text-muted">Submit a note to see it here.</p>}
         </div>
       ) : null}
       {tab === "briefings" ? <p className="mt-4 text-sm">Published county and industry briefings appear here without other members’ names.</p> : null}

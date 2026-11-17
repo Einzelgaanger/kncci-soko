@@ -130,8 +130,8 @@ function Hearing() {
             </div>
           ) : null}
           {tab === "relations" ? <p className="mt-4 text-sm">Kabarnet Milk names roads and spoilage in the same note. The spoilage section stays with the road, not as a second road vote.</p> : null}
-          {tab === "movement" ? <p className="mt-4 text-sm">This sample is one moment. A later corpus can show an issue that was rare and then appears in many new notes.</p> : null}
-          {tab === "review" ? <p className="mt-4 text-sm">{state.sections.filter((item) => item.correctedFrom).length} label corrections. None in the fresh seed.</p> : null}
+          {tab === "movement" ? <p className="mt-4 text-sm">These notes are the current record. An issue that is rare here can be watched as new notes arrive.</p> : null}
+          {tab === "review" ? <p className="mt-4 text-sm">{state.sections.filter((item) => item.correctedFrom).length} label corrections on file.</p> : null}
           {tab === "briefing" ? (
             <div className="mt-4 text-sm">
               <p>Baringo roads {report.baringoRoads.label}. Kisumu refrigeration {report.kisumuCold.label}. Europe honey certification {report.europeBlocked.label}.</p>

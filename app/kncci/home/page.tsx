@@ -15,7 +15,7 @@ export default function KncciHome() {
   const partyOf = (id: string) => state.counterparties.find((party) => party.id === id)?.org ?? id;
   return (
     <>
-      <PageHeader title="The chamber desk" subtitle="Introductions in motion, and the count of what members said." />
+      <PageHeader title="Kenya National Chamber of Commerce and Industry" subtitle="The national secretariat desk. Introductions in motion, and what members have said about roads, cold chain, and certificates." />
       <div className="portal-metrics">
         <StatCard label="Introductions waiting" value={waiting.length} href="/kncci/introductions" />
         <StatCard label="Bee farmers in speech" value={report.honey.size} detail={`Roads ${report.honeyRoads.label}`} tone="gold" href="/kncci/hearing?tab=industry" />

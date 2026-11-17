@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { SimulatedBadge, Tabs } from "@/components/chrome";
+import { Tabs } from "@/components/chrome";
 import { coverage, rankFor } from "@/lib/match";
 import { useSoko } from "@/lib/store";
 import type { Requirement } from "@/lib/types";
@@ -36,7 +36,6 @@ function Assistant() {
           <label className="kicker" htmlFor="ask">Requirement, in a sentence</label>
           <textarea id="ask" className="mt-2 w-full p-4 text-lg" rows={4} value={text} onChange={(event) => setText(event.target.value)} />
           <button className="btn mt-3">Read the requirement</button>
-          <SimulatedBadge>Rule-based parser for the demo</SimulatedBadge>
         </form>
       ) : null}
       {tab === "shortlist" ? (
@@ -78,7 +77,7 @@ function Assistant() {
             if (ordered.length > 1) requestIntro({ counterpartyId: user.counterpartyId!, memberIds: ordered, requirementId: "R-ELENA", purpose: "buy", message: `Aggregation with ${ordered.map((id) => state.members.find((member) => member.id === id)?.name).join(" and ")}. ${text}` });
           }}
         >
-          Ask KNCCI to introduce {picked.length === 1 ? "this business" : "this aggregation"}
+          Request an introduction through the Kenya National Chamber of Commerce and Industry for {picked.length === 1 ? "this business" : "these businesses together"}
         </button>
       ) : null}
     </div>

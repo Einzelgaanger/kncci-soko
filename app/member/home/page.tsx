@@ -15,7 +15,7 @@ export default function MemberHome() {
   const verified = member?.documents.filter((document) => document.status === "verified").length ?? 0;
   return (
     <>
-      <PageHeader title={member?.name ?? "Today"} subtitle={`${member?.sector ?? "Member"} · ${place?.name ?? "Kenya"}`} />
+      <PageHeader title={member?.name ?? "Your business"} subtitle={`${member?.name ?? "This member"} publishes from ${place?.name ?? "Kenya"}. Buyers can read the file. Private contact opens only after the Kenya National Chamber of Commerce and Industry makes an introduction.`} />
       <div className="portal-metrics">
         <StatCard label="Introductions waiting" value={waiting.length} href="/member/introductions" />
         <StatCard label="Offerings" value={member?.products.length ?? 0} tone="gold" href="/member/offerings" />

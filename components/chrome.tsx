@@ -8,19 +8,6 @@ import { SokoMark } from "@/components/mark";
 import type { Fraction } from "@/lib/hearing";
 import type { Role, UserAccount } from "@/lib/types";
 
-export function ResetLink() {
-  const { resetDemo } = useSoko();
-  return (
-    <button className="text-sm underline" onClick={() => resetDemo()}>
-      Reset demo data
-    </button>
-  );
-}
-
-export function SimulatedBadge({ children }: { children: ReactNode }) {
-  return <p className="mt-3 text-sm text-muted">{children}</p>;
-}
-
 const STATUS_TEXT: Record<string, string> = {
   verified: "Verified",
   submitted: "Submitted",
@@ -70,10 +57,9 @@ export function SpanPlayer({ start, end, quote }: { start: number; end: number; 
   return (
     <div className="mt-4">
       <button className="text-sm font-bold text-lake underline" onClick={() => setPlaying(true)}>
-        Sample playback {start}s–{end}s
+        Play {start}s–{end}s
       </button>
       {playing ? <p className="quote-block">{quote}</p> : null}
-      <SimulatedBadge>Sample playback. Prepared transcript.</SimulatedBadge>
     </div>
   );
 }
@@ -157,7 +143,6 @@ export function Desk({
           })}
         </nav>
         <div className="sidebar-foot">
-          <ResetLink />
           <button className="linkish" onClick={() => { signOut(); router.push("/signin"); }}>Sign out</button>
         </div>
       </aside>

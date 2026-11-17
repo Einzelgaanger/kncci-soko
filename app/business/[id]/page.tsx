@@ -38,7 +38,7 @@ function BusinessFile() {
         <p className="kicker capitalize">{member.sector}</p>
         <h1 className="mt-2">{member.name}</h1>
         <p className="mt-2 text-lg text-muted">{place?.name}{county ? `, ${county.name}` : ""}{volume ? ` · about ${volume.toLocaleString("en-GB")} kg a month` : ""}</p>
-        <p className="mt-4 max-w-xl text-sm">Ask KNCCI for an introduction from a signed-in buyer desk. Contact details stay with the chamber until that introduction is made.</p>
+        <p className="mt-4 max-w-xl">This is the public file. It shows the offer, the place, and the status of each document. To be introduced to this business, sign in as a buyer and request an introduction through the Kenya National Chamber of Commerce and Industry. The phone number and email stay with the Chamber until that introduction is made.</p>
         <Tabs current={tab} tabs={[{ id: "offer", label: "Offer" }, { id: "documents", label: "Documents" }, { id: "place", label: "Place" }, { id: "events", label: "Events" }]} />
         {tab === "offer" ? (
           <ul className="directory">
