@@ -1,0 +1,109 @@
+"use client";
+
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { SimulatedBadge, SpanPlayer, Tabs } from "@/components/chrome";
+import { ErrorSummary, Steps } from "@/components/civic";
+import { useSoko } from "@/lib/store";
+
+function Voice() {
+  const search = useSearchParams();
+  const tab = search.get("tab") ?? "record";
+  const { state, user, revealRecording, confirmIdentity } = useSoko();
+  const member = state.members.find((item) => item.id === user?.memberId);
+  const recording = state.recordings.find((item) => item.speakerId === member?.id && item.simulated);
+  const revealed = recording?.status === "cut";
+  const sections = state.sections.filter((section) => section.recordingId === recording?.id);
+  const disagreement = state.disagreements.find((item) => item.memberId === member?.id && item.status === "open");
+  const [hearing, setHearing] = useState(true);
+  const [quote, setQuote] = useState(false);
+  const [clip, setClip] = useState(false);
+  const [error, setError] = useState(false);
+  const [phase, setPhase] = useState<"idle" | "received" | "transcribed" | "cut">("idle");
+
+  function useSample() {
+    if (!hearing) {
+      setError(true);
+      return;
+    }
+    if (!recording) return;
+    setError(false);
+    setPhase("received");
+    window.setTimeout(() => setPhase("transcribed"), 700);
+    window.setTimeout(() => {
+      setPhase("cut");
+      revealRecording(recording.id);
+    }, 1400);
+  }
+
+  const step = phase === "cut" ? 3 : phase === "transcribed" ? 2 : phase === "received" ? 1 : 0;
+
+  return (
+    <div>
+      <p className="kicker">Voice</p>
+      <h1 className="mt-2">A note for the chamber</h1>
+      <Tabs current={tab} tabs={[{ id: "record", label: "Record" }, { id: "transcripts", label: "My transcripts" }, { id: "sections", label: "My sections" }, { id: "briefings", label: "Briefings" }]} />
+      {tab === "record" ? (
+        <div className="mt-4 max-w-2xl">
+          <Steps steps={["Consent", "Received", "Transcribed", "Cut into sections"]} current={step} />
+          {error ? <ErrorSummary errors={[{ href: "#hearing-consent", text: "Confirm that KNCCI may transcribe this note and use the aggregate" }]} /> : null}
+          <fieldset>
+            <legend>Consent before a note is cut</legend>
+            <div className={error ? "field-error" : undefined}>
+              <p className={error ? "text-clay font-bold" : "sr-only"}>{error ? "Confirm the hearing consent." : ""}</p>
+              <label className="mt-2 flex gap-2" htmlFor="hearing-consent">
+                <input id="hearing-consent" type="checkbox" checked={hearing} onChange={(event) => { setHearing(event.target.checked); setError(false); }} />
+                KNCCI may transcribe this and use the aggregate.
+              </label>
+            </div>
+            <label className="mt-2 flex gap-2" htmlFor="quote-consent">
+              <input id="quote-consent" type="checkbox" checked={quote} onChange={(event) => setQuote(event.target.checked)} />
+              KNCCI may quote me by name.
+            </label>
+            <label className="mt-2 flex gap-2" htmlFor="clip-consent">
+              <input id="clip-consent" type="checkbox" checked={clip} onChange={(event) => setClip(event.target.checked)} />
+              A clip may appear on my public profile.
+            </label>
+          </fieldset>
+          <button className="btn mt-4" onClick={useSample}>Use sample note</button>
+          <SimulatedBadge>Live transcription is not connected in this demonstration. Prepared transcript.</SimulatedBadge>
+          {phase !== "idle" ? <p className="mt-3 text-sm">{phase === "cut" ? `Cut into ${sections.length} sections` : phase === "transcribed" ? "Transcribed" : "Received"}</p> : null}
+        </div>
+      ) : null}
+      {tab === "transcripts" && revealed ? (
+        <div className="mt-4 space-y-4">
+          <SimulatedBadge>Prepared cut, following the labelling rules in the design.</SimulatedBadge>
+          {sections.map((section) => (
+            <article key={section.id}>
+              <p className="font-display text-lg">{section.quoteOrig}</p>
+              <p className="text-sm text-muted">{section.quoteEn}</p>
+            </article>
+          ))}
+        </div>
+      ) : null}
+      {tab === "sections" ? (
+        <div className="mt-4">
+          {disagreement ? (
+            <div className="mb-4 border border-amber p-3">
+              <p>Your note says you keep bees. The form says livestock.</p>
+              <button className="mt-2 bg-acacia px-3 py-1 text-sm text-white" onClick={() => confirmIdentity(member!.id, "bees")}>Bees</button>
+              <button className="ml-2 border border-line px-3 py-1 text-sm" onClick={() => confirmIdentity(member!.id, "profile")}>Keep the form</button>
+            </div>
+          ) : null}
+          {revealed ? sections.map((section) => (
+            <article key={section.id} className="border-b border-line py-3">
+              <p className="text-sm text-muted">{section.type}{section.issue ? ` · ${section.issue}` : ""}{section.market ? ` · ${section.market}` : ""}</p>
+              <p>{section.quoteEn}</p>
+              <SpanPlayer start={section.start} end={section.end} quote={section.quoteOrig} />
+            </article>
+          )) : <p className="text-sm text-muted">Use the sample note first.</p>}
+        </div>
+      ) : null}
+      {tab === "briefings" ? <p className="mt-4 text-sm">Published county and industry briefings appear here without other members’ names.</p> : null}
+    </div>
+  );
+}
+
+export default function VoicePage() {
+  return <Suspense><Voice /></Suspense>;
+}

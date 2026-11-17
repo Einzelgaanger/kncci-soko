@@ -1,21 +1,19 @@
 "use client";
 
-import { FloorExperience } from "@/components/floor-experience";
-import { PageIntro } from "@/components/ui";
-import { events } from "@/lib/data";
 import { useSoko } from "@/lib/store";
 
 export default function FloorPage() {
-  const { businesses } = useSoko();
-  const upcoming = events.find((item) => item.status === "upcoming");
+  const { state } = useSoko();
+  const upcoming = state.stands.filter((stand) => stand.eventId === "mombasa-2026");
   return (
     <div>
-      <PageIntro
-        kicker={upcoming?.name}
-        title="Walk the floor before you fly."
-        lede="At Uhuru Gardens a buyer of honey found one supplier and then crossed the venue for the next. Mombasa Trade Week groups members by sector. Switch layouts to see the difference, then open a stand."
-      />
-      <FloorExperience businesses={businesses} hrefFor={(id) => `/market/business/${id}`} />
+      <h1 className="font-display text-4xl">Mombasa floor</h1>
+      <p className="mt-2 text-sm text-muted">Honey is one cluster in hall A.</p>
+      <ul className="mt-4 space-y-2">
+        {upcoming.map((stand) => (
+          <li key={stand.memberId}>{stand.stand} · {state.members.find((member) => member.id === stand.memberId)?.name} · {stand.sector}</li>
+        ))}
+      </ul>
     </div>
   );
 }

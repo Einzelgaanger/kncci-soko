@@ -1,28 +1,30 @@
 "use client";
 
-import { InquiryCard } from "@/components/records";
-import { PageIntro } from "@/components/ui";
+import { canSeeMemberContact } from "@/lib/access";
 import { useSoko } from "@/lib/store";
 
-export default function IntroductionsPage() {
-  const { inquiries, actor } = useSoko();
-  const mine = inquiries.filter((item) => item.actorId === actor.id);
+export default function MarketIntroductions() {
+  const { state, user } = useSoko();
+  const mine = state.introRequests.filter((item) => item.counterpartyId === user?.counterpartyId);
   return (
     <div>
-      <PageIntro
-        kicker={actor.org}
-        title="Introductions KNCCI is holding for you."
-        lede="KNCCI holds the request until the secretariat introduces you. After that, you continue directly with the business."
-      />
-      {mine.length === 0 ? (
-        <p className="text-sm text-muted">No requests yet. Open a member and ask KNCCI to introduce you.</p>
-      ) : (
-        <div className="space-y-4">
-          {mine.map((inquiry) => (
-            <InquiryCard key={inquiry.id} inquiry={inquiry} audience="market" />
-          ))}
-        </div>
-      )}
+      <h1 className="font-display text-4xl">Introductions</h1>
+      <ul className="mt-4 space-y-4">
+        {mine.length === 0 ? <li className="text-sm text-muted">Ask from the assistant. KNCCI sends the request on.</li> : null}
+        {mine.map((intro) => (
+          <li key={intro.id} className="border border-line p-4">
+            <p className="text-sm text-muted">{intro.status}</p>
+            <p>{intro.message}</p>
+            <ul className="mt-2 text-sm">
+              {intro.memberIds.map((id) => {
+                const member = state.members.find((item) => item.id === id);
+                return <li key={id}>{member?.name}{canSeeMemberContact(intro) ? ` · ${member?.contact}` : ""}</li>;
+              })}
+            </ul>
+            {canSeeMemberContact(intro) ? <p className="mt-2 text-sm">Continue directly. KNCCI keeps the status only.</p> : null}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

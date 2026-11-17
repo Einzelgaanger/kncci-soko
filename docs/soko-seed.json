@@ -1,0 +1,2553 @@
+{
+ "version": 1,
+ "note": "Fictional sample data for the Soko demo. No real members, officials or buyers.",
+ "gazetteer": [
+  {
+   "id": "machakos",
+   "name": "Machakos",
+   "level": "county",
+   "parent": null
+  },
+  {
+   "id": "kitui",
+   "name": "Kitui",
+   "level": "county",
+   "parent": null
+  },
+  {
+   "id": "isiolo",
+   "name": "Isiolo",
+   "level": "county",
+   "parent": null
+  },
+  {
+   "id": "baringo",
+   "name": "Baringo",
+   "level": "county",
+   "parent": null
+  },
+  {
+   "id": "kisumu",
+   "name": "Kisumu",
+   "level": "county",
+   "parent": null
+  },
+  {
+   "id": "nairobi",
+   "name": "Nairobi",
+   "level": "county",
+   "parent": null
+  },
+  {
+   "id": "kiambu",
+   "name": "Kiambu",
+   "level": "county",
+   "parent": null
+  },
+  {
+   "id": "mombasa",
+   "name": "Mombasa",
+   "level": "county",
+   "parent": null
+  },
+  {
+   "id": "nyeri",
+   "name": "Nyeri",
+   "level": "county",
+   "parent": null
+  },
+  {
+   "id": "bungoma",
+   "name": "Bungoma",
+   "level": "county",
+   "parent": null
+  },
+  {
+   "id": "nakuru",
+   "name": "Nakuru",
+   "level": "county",
+   "parent": null
+  },
+  {
+   "id": "machakos.mwala",
+   "name": "Mwala",
+   "level": "subcounty",
+   "parent": "machakos"
+  },
+  {
+   "id": "machakos.mwala.wamunyu",
+   "name": "Wamunyu",
+   "level": "locality",
+   "parent": "machakos.mwala"
+  },
+  {
+   "id": "machakos.mwala.mwala",
+   "name": "Mwala",
+   "level": "locality",
+   "parent": "machakos.mwala"
+  },
+  {
+   "id": "kitui.mutomo",
+   "name": "Mutomo",
+   "level": "subcounty",
+   "parent": "kitui"
+  },
+  {
+   "id": "isiolo.kinna",
+   "name": "Kinna",
+   "level": "locality",
+   "parent": "isiolo"
+  },
+  {
+   "id": "baringo.kabarnet",
+   "name": "Kabarnet",
+   "level": "locality",
+   "parent": "baringo"
+  },
+  {
+   "id": "baringo.marigat",
+   "name": "Marigat",
+   "level": "locality",
+   "parent": "baringo"
+  },
+  {
+   "id": "kisumu.manyatta",
+   "name": "Manyatta",
+   "level": "locality",
+   "parent": "kisumu"
+  },
+  {
+   "id": "kisumu.town",
+   "name": "Kisumu town",
+   "level": "locality",
+   "parent": "kisumu"
+  }
+ ],
+ "members": [
+  {
+   "id": "savanna-gold",
+   "name": "Savanna Gold Apiaries",
+   "contact": "Amina Hassan",
+   "sector": "honey",
+   "placeId": "machakos.mwala.wamunyu",
+   "verified": true,
+   "published": true,
+   "products": [
+    {
+     "id": "savanna-gold-p1",
+     "name": "Acacia and comb honey",
+     "unit": "kg",
+     "monthlyVolume": 1020,
+     "minQty": 200,
+     "seasonMonths": [
+      10,
+      11,
+      12,
+      1,
+      2,
+      3
+     ],
+     "photos": []
+    }
+   ],
+   "documents": [
+    {
+     "type": "KEBS",
+     "status": "verified",
+     "expiry": null
+    },
+    {
+     "type": "HACCP",
+     "status": "verified",
+     "expiry": null
+    },
+    {
+     "type": "Organic",
+     "status": "in_progress",
+     "expiry": null
+    },
+    {
+     "type": "Fairtrade",
+     "status": "not_started",
+     "expiry": null
+    }
+   ],
+   "targetMarkets": [
+    "domestic",
+    "europe"
+   ],
+   "seekingInvestment": null,
+   "mentorshipSought": false,
+   "aggregationOpen": true,
+   "exportExperience": []
+  },
+  {
+   "id": "kitui-blossom",
+   "name": "Kitui Blossom Cooperative",
+   "contact": "Mutua Ndeti",
+   "sector": "honey",
+   "placeId": "kitui.mutomo",
+   "verified": true,
+   "published": true,
+   "products": [
+    {
+     "id": "kitui-blossom-p1",
+     "name": "Table and creamed honey",
+     "unit": "kg",
+     "monthlyVolume": 1580,
+     "minQty": null,
+     "seasonMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "photos": []
+    }
+   ],
+   "documents": [
+    {
+     "type": "KEBS",
+     "status": "verified",
+     "expiry": null
+    },
+    {
+     "type": "HACCP",
+     "status": "verified",
+     "expiry": null
+    },
+    {
+     "type": "Organic",
+     "status": "verified",
+     "expiry": "2027-08-31"
+    },
+    {
+     "type": "Fairtrade",
+     "status": "verified",
+     "expiry": "2027-05-31"
+    }
+   ],
+   "targetMarkets": [
+    "domestic",
+    "europe"
+   ],
+   "seekingInvestment": null,
+   "mentorshipSought": false,
+   "aggregationOpen": false,
+   "exportExperience": []
+  },
+  {
+   "id": "isiolo-drylands",
+   "name": "Isiolo Drylands Honey",
+   "contact": "(cooperative secretary)",
+   "sector": "honey",
+   "placeId": "isiolo.kinna",
+   "verified": true,
+   "published": true,
+   "products": [
+    {
+     "id": "isiolo-drylands-p1",
+     "name": "Wild honey",
+     "unit": "kg",
+     "monthlyVolume": 280,
+     "minQty": null,
+     "seasonMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "photos": []
+    }
+   ],
+   "documents": [
+    {
+     "type": "KEBS",
+     "status": "not_started",
+     "expiry": null
+    },
+    {
+     "type": "HACCP",
+     "status": "not_started",
+     "expiry": null
+    },
+    {
+     "type": "Organic",
+     "status": "not_started",
+     "expiry": null
+    },
+    {
+     "type": "Fairtrade",
+     "status": "not_started",
+     "expiry": null
+    }
+   ],
+   "targetMarkets": [
+    "domestic"
+   ],
+   "seekingInvestment": null,
+   "mentorshipSought": true,
+   "aggregationOpen": false,
+   "exportExperience": [],
+   "kncciFlag": "mentoring_route"
+  },
+  {
+   "id": "mwala-hives",
+   "name": "Mwala Hives",
+   "contact": "Jane Mwende",
+   "sector": "livestock",
+   "placeId": "machakos.mwala.mwala",
+   "verified": true,
+   "published": true,
+   "products": [
+    {
+     "id": "mwala-hives-p1",
+     "name": "Honey (profile lists livestock)",
+     "unit": "kg",
+     "monthlyVolume": 150,
+     "minQty": null,
+     "seasonMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "photos": []
+    }
+   ],
+   "documents": [
+    {
+     "type": "KEBS",
+     "status": "not_started",
+     "expiry": null
+    }
+   ],
+   "targetMarkets": [
+    "domestic"
+   ],
+   "seekingInvestment": null,
+   "mentorshipSought": false,
+   "aggregationOpen": false,
+   "exportExperience": []
+  },
+  {
+   "id": "tugen-gold",
+   "name": "Tugen Gold",
+   "contact": "(owner)",
+   "sector": "honey",
+   "placeId": "baringo.kabarnet",
+   "verified": true,
+   "published": true,
+   "products": [
+    {
+     "id": "tugen-gold-p1",
+     "name": "Honey",
+     "unit": "kg",
+     "monthlyVolume": 200,
+     "minQty": null,
+     "seasonMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "photos": []
+    }
+   ],
+   "documents": [
+    {
+     "type": "KEBS",
+     "status": "submitted",
+     "expiry": null
+    }
+   ],
+   "targetMarkets": [
+    "domestic"
+   ],
+   "seekingInvestment": null,
+   "mentorshipSought": false,
+   "aggregationOpen": false,
+   "exportExperience": []
+  },
+  {
+   "id": "kabarnet-milk",
+   "name": "Kabarnet Milk",
+   "contact": "(manager)",
+   "sector": "dairy",
+   "placeId": "baringo.kabarnet",
+   "verified": true,
+   "published": true,
+   "products": [
+    {
+     "id": "kabarnet-milk-p1",
+     "name": "Fresh milk",
+     "unit": "kg",
+     "monthlyVolume": 9000,
+     "minQty": null,
+     "seasonMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "photos": []
+    }
+   ],
+   "documents": [
+    {
+     "type": "KEBS",
+     "status": "verified",
+     "expiry": null
+    }
+   ],
+   "targetMarkets": [
+    "domestic"
+   ],
+   "seekingInvestment": null,
+   "mentorshipSought": false,
+   "aggregationOpen": false,
+   "exportExperience": []
+  },
+  {
+   "id": "marigat-greens",
+   "name": "Marigat Greens",
+   "contact": "(owner)",
+   "sector": "horticulture",
+   "placeId": "baringo.marigat",
+   "verified": true,
+   "published": true,
+   "products": [
+    {
+     "id": "marigat-greens-p1",
+     "name": "Vegetables",
+     "unit": "kg",
+     "monthlyVolume": 3000,
+     "minQty": null,
+     "seasonMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "photos": []
+    }
+   ],
+   "documents": [
+    {
+     "type": "KEBS",
+     "status": "not_started",
+     "expiry": null
+    }
+   ],
+   "targetMarkets": [
+    "domestic"
+   ],
+   "seekingInvestment": null,
+   "mentorshipSought": false,
+   "aggregationOpen": false,
+   "exportExperience": []
+  },
+  {
+   "id": "kabarnet-cereals",
+   "name": "Kabarnet Cereals",
+   "contact": "(owner)",
+   "sector": "cereals",
+   "placeId": "baringo.kabarnet",
+   "verified": true,
+   "published": true,
+   "products": [
+    {
+     "id": "kabarnet-cereals-p1",
+     "name": "Maize and sorghum",
+     "unit": "kg",
+     "monthlyVolume": 12000,
+     "minQty": null,
+     "seasonMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "photos": []
+    }
+   ],
+   "documents": [
+    {
+     "type": "KEBS",
+     "status": "verified",
+     "expiry": null
+    }
+   ],
+   "targetMarkets": [
+    "domestic"
+   ],
+   "seekingInvestment": null,
+   "mentorshipSought": false,
+   "aggregationOpen": false,
+   "exportExperience": []
+  },
+  {
+   "id": "kabarnet-tailor",
+   "name": "Kabarnet Tailor",
+   "contact": "(owner)",
+   "sector": "textiles",
+   "placeId": "baringo.kabarnet",
+   "verified": true,
+   "published": true,
+   "products": [
+    {
+     "id": "kabarnet-tailor-p1",
+     "name": "School uniforms",
+     "unit": null,
+     "monthlyVolume": null,
+     "minQty": null,
+     "seasonMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "photos": []
+    }
+   ],
+   "documents": [],
+   "targetMarkets": [
+    "domestic"
+   ],
+   "seekingInvestment": null,
+   "mentorshipSought": false,
+   "aggregationOpen": false,
+   "exportExperience": []
+  },
+  {
+   "id": "manyatta-fish",
+   "name": "Manyatta Fish",
+   "contact": "(owner)",
+   "sector": "fisheries",
+   "placeId": "kisumu.manyatta",
+   "verified": true,
+   "published": true,
+   "products": [
+    {
+     "id": "manyatta-fish-p1",
+     "name": "Tilapia",
+     "unit": "kg",
+     "monthlyVolume": 2500,
+     "minQty": null,
+     "seasonMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "photos": []
+    }
+   ],
+   "documents": [
+    {
+     "type": "KEBS",
+     "status": "verified",
+     "expiry": null
+    },
+    {
+     "type": "HACCP",
+     "status": "in_progress",
+     "expiry": null
+    }
+   ],
+   "targetMarkets": [
+    "domestic",
+    "gulf"
+   ],
+   "seekingInvestment": null,
+   "mentorshipSought": false,
+   "aggregationOpen": false,
+   "exportExperience": []
+  },
+  {
+   "id": "kisumu-dairy-fresh",
+   "name": "Kisumu Dairy Fresh",
+   "contact": "(manager)",
+   "sector": "dairy",
+   "placeId": "kisumu.town",
+   "verified": true,
+   "published": true,
+   "products": [
+    {
+     "id": "kisumu-dairy-fresh-p1",
+     "name": "Yoghurt and milk",
+     "unit": "kg",
+     "monthlyVolume": 6000,
+     "minQty": null,
+     "seasonMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "photos": []
+    }
+   ],
+   "documents": [
+    {
+     "type": "KEBS",
+     "status": "verified",
+     "expiry": null
+    }
+   ],
+   "targetMarkets": [
+    "domestic"
+   ],
+   "seekingInvestment": null,
+   "mentorshipSought": false,
+   "aggregationOpen": false,
+   "exportExperience": []
+  },
+  {
+   "id": "kisumu-greens",
+   "name": "Kisumu Greens",
+   "contact": "(owner)",
+   "sector": "horticulture",
+   "placeId": "kisumu.town",
+   "verified": true,
+   "published": true,
+   "products": [
+    {
+     "id": "kisumu-greens-p1",
+     "name": "Leafy vegetables",
+     "unit": "kg",
+     "monthlyVolume": 2000,
+     "minQty": null,
+     "seasonMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "photos": []
+    }
+   ],
+   "documents": [],
+   "targetMarkets": [
+    "domestic"
+   ],
+   "seekingInvestment": null,
+   "mentorshipSought": false,
+   "aggregationOpen": false,
+   "exportExperience": []
+  },
+  {
+   "id": "lake-trader",
+   "name": "Lake Trader",
+   "contact": "(owner)",
+   "sector": "fisheries",
+   "placeId": "kisumu.town",
+   "verified": true,
+   "published": true,
+   "products": [
+    {
+     "id": "lake-trader-p1",
+     "name": "Nile perch",
+     "unit": "kg",
+     "monthlyVolume": 3000,
+     "minQty": null,
+     "seasonMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "photos": []
+    }
+   ],
+   "documents": [
+    {
+     "type": "KEBS",
+     "status": "submitted",
+     "expiry": null
+    }
+   ],
+   "targetMarkets": [
+    "gulf"
+   ],
+   "seekingInvestment": null,
+   "mentorshipSought": false,
+   "aggregationOpen": false,
+   "exportExperience": []
+  },
+  {
+   "id": "kisumu-pack",
+   "name": "Kisumu Pack",
+   "contact": "(owner)",
+   "sector": "packaging",
+   "placeId": "kisumu.town",
+   "verified": true,
+   "published": true,
+   "products": [
+    {
+     "id": "kisumu-pack-p1",
+     "name": "Cartons and crates",
+     "unit": null,
+     "monthlyVolume": null,
+     "minQty": null,
+     "seasonMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "photos": []
+    }
+   ],
+   "documents": [
+    {
+     "type": "KEBS",
+     "status": "verified",
+     "expiry": null
+    }
+   ],
+   "targetMarkets": [
+    "domestic"
+   ],
+   "seekingInvestment": null,
+   "mentorshipSought": false,
+   "aggregationOpen": false,
+   "exportExperience": []
+  },
+  {
+   "id": "elgon-dairy",
+   "name": "Elgon Dairy Cooperative",
+   "contact": "(manager)",
+   "sector": "dairy",
+   "placeId": "bungoma",
+   "verified": true,
+   "published": true,
+   "products": [
+    {
+     "id": "elgon-dairy-p1",
+     "name": "Milk",
+     "unit": "kg",
+     "monthlyVolume": 8000,
+     "minQty": null,
+     "seasonMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "photos": []
+    }
+   ],
+   "documents": [
+    {
+     "type": "KEBS",
+     "status": "verified",
+     "expiry": null
+    }
+   ],
+   "targetMarkets": [
+    "domestic"
+   ],
+   "seekingInvestment": null,
+   "mentorshipSought": false,
+   "aggregationOpen": false,
+   "exportExperience": []
+  },
+  {
+   "id": "rift-harvest",
+   "name": "Rift Harvest Produce",
+   "contact": "(owner)",
+   "sector": "horticulture",
+   "placeId": "nakuru",
+   "verified": true,
+   "published": true,
+   "products": [
+    {
+     "id": "rift-harvest-p1",
+     "name": "Avocado and French beans",
+     "unit": "kg",
+     "monthlyVolume": 15000,
+     "minQty": null,
+     "seasonMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "photos": []
+    }
+   ],
+   "documents": [
+    {
+     "type": "KEBS",
+     "status": "verified",
+     "expiry": null
+    },
+    {
+     "type": "HACCP",
+     "status": "verified",
+     "expiry": null
+    },
+    {
+     "type": "GlobalGAP",
+     "status": "verified",
+     "expiry": null
+    }
+   ],
+   "targetMarkets": [
+    "domestic",
+    "europe"
+   ],
+   "seekingInvestment": null,
+   "mentorshipSought": false,
+   "aggregationOpen": false,
+   "exportExperience": []
+  },
+  {
+   "id": "coast-spice",
+   "name": "Coast Spice House",
+   "contact": "(owner)",
+   "sector": "spices",
+   "placeId": "mombasa",
+   "verified": true,
+   "published": true,
+   "products": [
+    {
+     "id": "coast-spice-p1",
+     "name": "Spices",
+     "unit": "kg",
+     "monthlyVolume": 1200,
+     "minQty": null,
+     "seasonMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "photos": []
+    }
+   ],
+   "documents": [
+    {
+     "type": "KEBS",
+     "status": "verified",
+     "expiry": null
+    },
+    {
+     "type": "HACCP",
+     "status": "verified",
+     "expiry": null
+    }
+   ],
+   "targetMarkets": [
+    "domestic",
+    "gulf"
+   ],
+   "seekingInvestment": null,
+   "mentorshipSought": false,
+   "aggregationOpen": false,
+   "exportExperience": []
+  },
+  {
+   "id": "thika-grove",
+   "name": "Thika Grove Nuts",
+   "contact": "(owner)",
+   "sector": "nuts",
+   "placeId": "kiambu",
+   "verified": true,
+   "published": true,
+   "products": [
+    {
+     "id": "thika-grove-p1",
+     "name": "Macadamia",
+     "unit": "kg",
+     "monthlyVolume": 4000,
+     "minQty": null,
+     "seasonMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "photos": []
+    }
+   ],
+   "documents": [
+    {
+     "type": "KEBS",
+     "status": "verified",
+     "expiry": null
+    },
+    {
+     "type": "HACCP",
+     "status": "verified",
+     "expiry": null
+    }
+   ],
+   "targetMarkets": [
+    "domestic",
+    "asia"
+   ],
+   "seekingInvestment": {
+    "band": "KES 15–30 m",
+    "instrument": "equity",
+    "useOfFunds": "Cracking and drying line",
+    "stage": "growth"
+   },
+   "mentorshipSought": false,
+   "aggregationOpen": false,
+   "exportExperience": []
+  },
+  {
+   "id": "nyeri-coffee",
+   "name": "Nyeri Highlands Coffee",
+   "contact": "(owner)",
+   "sector": "coffee",
+   "placeId": "nyeri",
+   "verified": true,
+   "published": true,
+   "products": [
+    {
+     "id": "nyeri-coffee-p1",
+     "name": "Arabica",
+     "unit": "kg",
+     "monthlyVolume": 5000,
+     "minQty": null,
+     "seasonMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "photos": []
+    }
+   ],
+   "documents": [
+    {
+     "type": "KEBS",
+     "status": "verified",
+     "expiry": null
+    }
+   ],
+   "targetMarkets": [
+    "domestic",
+    "europe"
+   ],
+   "seekingInvestment": null,
+   "mentorshipSought": false,
+   "aggregationOpen": false,
+   "exportExperience": []
+  },
+  {
+   "id": "machakos-leather",
+   "name": "Machakos Leather Works",
+   "contact": "(owner)",
+   "sector": "leather",
+   "placeId": "machakos",
+   "verified": true,
+   "published": true,
+   "products": [
+    {
+     "id": "machakos-leather-p1",
+     "name": "Leather bags",
+     "unit": null,
+     "monthlyVolume": null,
+     "minQty": null,
+     "seasonMonths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ],
+     "photos": []
+    }
+   ],
+   "documents": [
+    {
+     "type": "KEBS",
+     "status": "verified",
+     "expiry": null
+    }
+   ],
+   "targetMarkets": [
+    "domestic"
+   ],
+   "seekingInvestment": null,
+   "mentorshipSought": false,
+   "aggregationOpen": false,
+   "exportExperience": []
+  }
+ ],
+ "counterparties": [
+  {
+   "id": "elena",
+   "name": "Elena Vogt",
+   "org": "Nordic Pantry",
+   "country": "Sweden",
+   "region": "Northern Europe",
+   "type": "buyer",
+   "orgType": "importer",
+   "cleared": true
+  },
+  {
+   "id": "yusuf",
+   "name": "Yusuf Al-Farsi",
+   "org": "Gulf Fresh",
+   "country": "United Arab Emirates",
+   "region": "Gulf",
+   "type": "buyer",
+   "orgType": "importer",
+   "cleared": true
+  },
+  {
+   "id": "wanjiku",
+   "name": "Wanjiku Mwangi",
+   "org": "East Africa Growth Fund",
+   "country": "Kenya",
+   "region": "East Africa",
+   "type": "investor",
+   "orgType": "fund",
+   "cleared": true,
+   "thesis": {
+    "sectors": [
+     "nuts",
+     "processing"
+    ],
+    "ticket": "KES 15–30 m",
+    "instruments": [
+     "equity"
+    ]
+   }
+  },
+  {
+   "id": "peter",
+   "name": "Peter Njoroge",
+   "org": "Enterprise Guild",
+   "country": "Kenya",
+   "region": "East Africa",
+   "type": "partner",
+   "orgType": "business association",
+   "cleared": true,
+   "expertise": [
+    "export_documents",
+    "certification",
+    "finance"
+   ],
+   "hoursPerMonth": 6
+  }
+ ],
+ "requirements": [
+  {
+   "id": "R-ELENA",
+   "counterpartyId": "elena",
+   "productFamily": "honey",
+   "monthlyVolume": 2000,
+   "unit": "kg",
+   "certificates": [
+    "Organic",
+    "Fairtrade"
+   ],
+   "market": "europe",
+   "text": "About 2,000 kg a month of organic, Fairtrade honey for Sweden",
+   "status": "active",
+   "showAnonymised": true,
+   "months": "year-round"
+  },
+  {
+   "id": "R-YUSUF",
+   "counterpartyId": "yusuf",
+   "productFamily": "fisheries",
+   "monthlyVolume": 5000,
+   "unit": "kg",
+   "certificates": [
+    "Halal",
+    "HACCP"
+   ],
+   "market": "gulf",
+   "text": "Chilled tilapia or Nile perch, 5 tonnes a month, halal, cold chain from the lake",
+   "status": "active",
+   "showAnonymised": true,
+   "needsColdChain": true,
+   "months": "year-round"
+  }
+ ],
+ "recordings": [
+  {
+   "id": "R-001",
+   "speakerId": "savanna-gold",
+   "language": "sw-en",
+   "tie": "business",
+   "simulated": true,
+   "consent": {
+    "hearing": true,
+    "quoteByName": false,
+    "publicClip": false
+   }
+  },
+  {
+   "id": "R-002",
+   "speakerId": "kitui-blossom",
+   "language": "sw-en",
+   "tie": "business",
+   "simulated": true,
+   "consent": {
+    "hearing": true,
+    "quoteByName": false,
+    "publicClip": false
+   }
+  },
+  {
+   "id": "R-003",
+   "speakerId": "mwala-hives",
+   "language": "sw-en",
+   "tie": "business",
+   "simulated": true,
+   "consent": {
+    "hearing": true,
+    "quoteByName": false,
+    "publicClip": false
+   }
+  },
+  {
+   "id": "R-004",
+   "speakerId": "isiolo-drylands",
+   "language": "sw-en",
+   "tie": "business",
+   "simulated": true,
+   "consent": {
+    "hearing": true,
+    "quoteByName": false,
+    "publicClip": false
+   }
+  },
+  {
+   "id": "R-005",
+   "speakerId": "tugen-gold",
+   "language": "sw-en",
+   "tie": "business",
+   "simulated": true,
+   "consent": {
+    "hearing": true,
+    "quoteByName": false,
+    "publicClip": false
+   }
+  },
+  {
+   "id": "R-006",
+   "speakerId": "kabarnet-milk",
+   "language": "sw-en",
+   "tie": "business",
+   "simulated": true,
+   "consent": {
+    "hearing": true,
+    "quoteByName": false,
+    "publicClip": false
+   }
+  },
+  {
+   "id": "R-007",
+   "speakerId": "marigat-greens",
+   "language": "sw-en",
+   "tie": "business",
+   "simulated": true,
+   "consent": {
+    "hearing": true,
+    "quoteByName": false,
+    "publicClip": false
+   }
+  },
+  {
+   "id": "R-008",
+   "speakerId": "kabarnet-cereals",
+   "language": "sw-en",
+   "tie": "business",
+   "simulated": true,
+   "consent": {
+    "hearing": true,
+    "quoteByName": false,
+    "publicClip": false
+   }
+  },
+  {
+   "id": "R-009",
+   "speakerId": "kabarnet-tailor",
+   "language": "sw-en",
+   "tie": "business",
+   "simulated": true,
+   "consent": {
+    "hearing": true,
+    "quoteByName": false,
+    "publicClip": false
+   }
+  },
+  {
+   "id": "R-010",
+   "speakerId": "manyatta-fish",
+   "language": "sw-en",
+   "tie": "business",
+   "simulated": true,
+   "consent": {
+    "hearing": true,
+    "quoteByName": false,
+    "publicClip": false
+   }
+  },
+  {
+   "id": "R-011",
+   "speakerId": "kisumu-dairy-fresh",
+   "language": "sw-en",
+   "tie": "business",
+   "simulated": true,
+   "consent": {
+    "hearing": true,
+    "quoteByName": false,
+    "publicClip": false
+   }
+  },
+  {
+   "id": "R-012",
+   "speakerId": "kisumu-greens",
+   "language": "sw-en",
+   "tie": "business",
+   "simulated": true,
+   "consent": {
+    "hearing": true,
+    "quoteByName": false,
+    "publicClip": false
+   }
+  },
+  {
+   "id": "R-013",
+   "speakerId": "lake-trader",
+   "language": "sw-en",
+   "tie": "business",
+   "simulated": true,
+   "consent": {
+    "hearing": true,
+    "quoteByName": false,
+    "publicClip": false
+   }
+  },
+  {
+   "id": "R-014",
+   "speakerId": "kisumu-pack",
+   "language": "sw-en",
+   "tie": "business",
+   "simulated": true,
+   "consent": {
+    "hearing": true,
+    "quoteByName": false,
+    "publicClip": false
+   }
+  }
+ ],
+ "sections": [
+  {
+   "id": "A1",
+   "recordingId": "R-001",
+   "speakerId": "savanna-gold",
+   "speakerGroup": "member",
+   "type": "identity",
+   "activity": "bee farmer",
+   "industry": "honey",
+   "industrySource": "speech",
+   "product": "acacia, comb",
+   "placeId": "machakos.mwala.wamunyu",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": null,
+   "issue": null,
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "Mimi ni mfuga nyuki hapa Wamunyu, Machakos. Tuna asali ya acacia na comb honey.",
+   "quoteEn": "I keep bees here in Wamunyu, Machakos. We have acacia honey and comb honey.",
+   "start": 0,
+   "end": 9,
+   "confidence": 0.97,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "A2",
+   "recordingId": "R-001",
+   "speakerId": "savanna-gold",
+   "speakerGroup": "member",
+   "type": "fact",
+   "activity": null,
+   "industry": "honey",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "machakos.mwala.wamunyu",
+   "placeSource": "profile",
+   "otherPlaceId": null,
+   "market": null,
+   "issue": null,
+   "ask": null,
+   "fact": {
+    "value": 1000,
+    "unit": "kg/month",
+    "note": "seasonal"
+   },
+   "quoteOrig": "Kwa mwezi mzuri tunafika karibu tani moja.",
+   "quoteEn": "In a good month we reach about one tonne.",
+   "start": 9,
+   "end": 14,
+   "confidence": 0.9,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "A3",
+   "recordingId": "R-001",
+   "speakerId": "savanna-gold",
+   "speakerGroup": "member",
+   "type": "complaint",
+   "activity": null,
+   "industry": "honey",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "machakos.mwala.wamunyu",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": "domestic",
+   "issue": "roads",
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "Lakini barabara kutoka packing shed ni mbaya, buyers hawawezi kufika kwetu.",
+   "quoteEn": "But the road from the packing shed is bad; buyers can't reach us.",
+   "start": 14,
+   "end": 24,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "A4",
+   "recordingId": "R-001",
+   "speakerId": "savanna-gold",
+   "speakerGroup": "member",
+   "type": "complaint",
+   "activity": null,
+   "industry": "honey",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "machakos.mwala.wamunyu",
+   "placeSource": "profile",
+   "otherPlaceId": null,
+   "market": "europe",
+   "issue": "certification",
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "Organic bado inaendelea, Fairtrade hatujaanza, na mnunuzi wa Ulaya anataka vyote viwili.",
+   "quoteEn": "Organic is still in progress, we haven't started Fairtrade, and a European buyer wants both.",
+   "start": 24,
+   "end": 36,
+   "confidence": 0.94,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "A5",
+   "recordingId": "R-001",
+   "speakerId": "savanna-gold",
+   "speakerGroup": "member",
+   "type": "ask",
+   "activity": null,
+   "industry": "honey",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "machakos.mwala.wamunyu",
+   "placeSource": "profile",
+   "otherPlaceId": "kitui",
+   "market": "europe",
+   "issue": null,
+   "ask": "collaboration",
+   "fact": null,
+   "quoteOrig": "Nimesikia cooperative kubwa ya asali Kitui. Tungeungana kama KNCCI ingetuunganisha.",
+   "quoteEn": "I've heard of a big honey cooperative in Kitui. We would join up if KNCCI connected us.",
+   "start": 36,
+   "end": 47,
+   "confidence": 0.85,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "K1",
+   "recordingId": "R-002",
+   "speakerId": "kitui-blossom",
+   "speakerGroup": "member",
+   "type": "identity",
+   "activity": "bee farmer",
+   "industry": "honey",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "kitui.mutomo",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": null,
+   "issue": null,
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "Sisi ni cooperative ya wafugaji nyuki Mutomo.",
+   "quoteEn": "We are a beekeepers' cooperative in Mutomo.",
+   "start": 0,
+   "end": 8,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "K2",
+   "recordingId": "R-002",
+   "speakerId": "kitui-blossom",
+   "speakerGroup": "member",
+   "type": "complaint",
+   "activity": null,
+   "industry": "honey",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "kitui.mutomo",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": "europe",
+   "issue": "visibility",
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "Buyers wa Ulaya hawatujui.",
+   "quoteEn": "European buyers don't know us.",
+   "start": 8,
+   "end": 16,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "K3",
+   "recordingId": "R-002",
+   "speakerId": "kitui-blossom",
+   "speakerGroup": "member",
+   "type": "fact",
+   "activity": null,
+   "industry": "honey",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "kitui.mutomo",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": "europe",
+   "issue": null,
+   "ask": null,
+   "fact": {
+    "value": "Organic and Fairtrade held"
+   },
+   "quoteOrig": "Tuna Organic na Fairtrade tayari.",
+   "quoteEn": "We already have Organic and Fairtrade.",
+   "start": 16,
+   "end": 24,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "J1",
+   "recordingId": "R-003",
+   "speakerId": "mwala-hives",
+   "speakerGroup": "member",
+   "type": "identity",
+   "activity": "bee farmer",
+   "industry": "honey",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "machakos.mwala.mwala",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": null,
+   "issue": null,
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "Nina mizinga thelathini hapa Mwala.",
+   "quoteEn": "I have thirty hives here in Mwala.",
+   "start": 0,
+   "end": 8,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "J2",
+   "recordingId": "R-003",
+   "speakerId": "mwala-hives",
+   "speakerGroup": "member",
+   "type": "complaint",
+   "activity": null,
+   "industry": "honey",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "machakos.mwala.mwala",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": "domestic",
+   "issue": "roads",
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "Barabara ya soko ni mbovu.",
+   "quoteEn": "The road to the market is bad.",
+   "start": 8,
+   "end": 16,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "J3",
+   "recordingId": "R-003",
+   "speakerId": "mwala-hives",
+   "speakerGroup": "member",
+   "type": "complaint",
+   "activity": null,
+   "industry": "honey",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "machakos.mwala.mwala",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": "domestic",
+   "issue": "prices",
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "Bei ya asali sokoni iko chini.",
+   "quoteEn": "The honey price at the market is low.",
+   "start": 16,
+   "end": 24,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "I1",
+   "recordingId": "R-004",
+   "speakerId": "isiolo-drylands",
+   "speakerGroup": "member",
+   "type": "identity",
+   "activity": "bee farmer",
+   "industry": "honey",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "isiolo.kinna",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": null,
+   "issue": null,
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "We harvest wild honey around Kinna.",
+   "quoteEn": "We harvest wild honey around Kinna.",
+   "start": 0,
+   "end": 8,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "I2",
+   "recordingId": "R-004",
+   "speakerId": "isiolo-drylands",
+   "speakerGroup": "member",
+   "type": "complaint",
+   "activity": null,
+   "industry": "honey",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "isiolo.kinna",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": "no_buyer",
+   "issue": "export_documents",
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "We have no papers for export yet.",
+   "quoteEn": "We have no papers for export yet.",
+   "start": 8,
+   "end": 16,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "I3",
+   "recordingId": "R-004",
+   "speakerId": "isiolo-drylands",
+   "speakerGroup": "member",
+   "type": "ask",
+   "activity": null,
+   "industry": "honey",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "isiolo.kinna",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": "no_buyer",
+   "issue": null,
+   "ask": "mentor",
+   "fact": null,
+   "quoteOrig": "We need someone to guide us first.",
+   "quoteEn": "We need someone to guide us first.",
+   "start": 16,
+   "end": 24,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "T1",
+   "recordingId": "R-005",
+   "speakerId": "tugen-gold",
+   "speakerGroup": "member",
+   "type": "identity",
+   "activity": "bee farmer",
+   "industry": "honey",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "baringo.kabarnet",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": null,
+   "issue": null,
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "Tunafuga nyuki Kabarnet.",
+   "quoteEn": "We keep bees in Kabarnet.",
+   "start": 0,
+   "end": 8,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "T2",
+   "recordingId": "R-005",
+   "speakerId": "tugen-gold",
+   "speakerGroup": "member",
+   "type": "complaint",
+   "activity": null,
+   "industry": "honey",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "baringo.kabarnet",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": "domestic",
+   "issue": "roads",
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "Barabara ya Kabarnet ni mbaya, hatuwezi kufikisha asali sokoni.",
+   "quoteEn": "The Kabarnet road is bad; we can't get honey to market.",
+   "start": 8,
+   "end": 16,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "D1",
+   "recordingId": "R-006",
+   "speakerId": "kabarnet-milk",
+   "speakerGroup": "member",
+   "type": "identity",
+   "activity": "dairy",
+   "industry": "dairy",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "baringo.kabarnet",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": null,
+   "issue": null,
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "Tunakusanya maziwa Kabarnet.",
+   "quoteEn": "We collect milk in Kabarnet.",
+   "start": 0,
+   "end": 8,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "D2",
+   "recordingId": "R-006",
+   "speakerId": "kabarnet-milk",
+   "speakerGroup": "member",
+   "type": "complaint",
+   "activity": null,
+   "industry": "dairy",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "baringo.kabarnet",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": "domestic",
+   "issue": "roads",
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "Barabara ni mbovu sana.",
+   "quoteEn": "The road is very bad.",
+   "start": 8,
+   "end": 16,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "D3",
+   "recordingId": "R-006",
+   "speakerId": "kabarnet-milk",
+   "speakerGroup": "member",
+   "type": "complaint",
+   "activity": null,
+   "industry": "dairy",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "baringo.kabarnet",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": "domestic",
+   "issue": "spoilage",
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "Maziwa yanaharibika njiani kwa sababu ya barabara hiyo.",
+   "quoteEn": "Milk spoils on the way because of that road.",
+   "start": 16,
+   "end": 24,
+   "confidence": 0.92,
+   "linkedSectionId": "D2",
+   "correctedFrom": null
+  },
+  {
+   "id": "G1",
+   "recordingId": "R-007",
+   "speakerId": "marigat-greens",
+   "speakerGroup": "member",
+   "type": "identity",
+   "activity": "vegetable grower",
+   "industry": "horticulture",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "baringo.marigat",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": null,
+   "issue": null,
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "Tunalima mboga Marigat.",
+   "quoteEn": "We grow vegetables in Marigat.",
+   "start": 0,
+   "end": 8,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "G2",
+   "recordingId": "R-007",
+   "speakerId": "marigat-greens",
+   "speakerGroup": "member",
+   "type": "complaint",
+   "activity": null,
+   "industry": "horticulture",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "baringo.marigat",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": "domestic",
+   "issue": "roads",
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "Barabara inaharibu mboga kabla ya soko.",
+   "quoteEn": "The road ruins vegetables before market.",
+   "start": 8,
+   "end": 16,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "C1",
+   "recordingId": "R-008",
+   "speakerId": "kabarnet-cereals",
+   "speakerGroup": "member",
+   "type": "identity",
+   "activity": "cereals trader",
+   "industry": "cereals",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "baringo.kabarnet",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": null,
+   "issue": null,
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "We buy and store maize in Kabarnet.",
+   "quoteEn": "We buy and store maize in Kabarnet.",
+   "start": 0,
+   "end": 8,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "C2",
+   "recordingId": "R-008",
+   "speakerId": "kabarnet-cereals",
+   "speakerGroup": "member",
+   "type": "complaint",
+   "activity": null,
+   "industry": "cereals",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "baringo.kabarnet",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": "domestic",
+   "issue": "roads",
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "Lorries won't come up the Kabarnet road in the rains.",
+   "quoteEn": "Lorries won't come up the Kabarnet road in the rains.",
+   "start": 8,
+   "end": 16,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "X1",
+   "recordingId": "R-009",
+   "speakerId": "kabarnet-tailor",
+   "speakerGroup": "member",
+   "type": "identity",
+   "activity": "tailor",
+   "industry": "textiles",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "baringo.kabarnet",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": null,
+   "issue": null,
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "Mimi ni fundi cherehani Kabarnet.",
+   "quoteEn": "I am a tailor in Kabarnet.",
+   "start": 0,
+   "end": 8,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "X2",
+   "recordingId": "R-009",
+   "speakerId": "kabarnet-tailor",
+   "speakerGroup": "member",
+   "type": "complaint",
+   "activity": null,
+   "industry": "textiles",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "baringo.kabarnet",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": "domestic",
+   "issue": "finance",
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "Nahitaji mkopo kununua mashine.",
+   "quoteEn": "I need a loan to buy machines.",
+   "start": 8,
+   "end": 16,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "F1",
+   "recordingId": "R-010",
+   "speakerId": "manyatta-fish",
+   "speakerGroup": "member",
+   "type": "identity",
+   "activity": "fish trader",
+   "industry": "fisheries",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "kisumu.manyatta",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": null,
+   "issue": null,
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "Tunauza samaki Manyatta.",
+   "quoteEn": "We sell fish in Manyatta.",
+   "start": 0,
+   "end": 8,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "F2",
+   "recordingId": "R-010",
+   "speakerId": "manyatta-fish",
+   "speakerGroup": "member",
+   "type": "complaint",
+   "activity": null,
+   "industry": "fisheries",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "kisumu.manyatta",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": "gulf",
+   "issue": "refrigeration",
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "Samaki inaharibika bila friji, na wanunuzi wa Gulf wanataka baridi.",
+   "quoteEn": "Fish spoils without a fridge, and Gulf buyers want it chilled.",
+   "start": 8,
+   "end": 16,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "KD1",
+   "recordingId": "R-011",
+   "speakerId": "kisumu-dairy-fresh",
+   "speakerGroup": "member",
+   "type": "identity",
+   "activity": "dairy",
+   "industry": "dairy",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "kisumu.town",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": null,
+   "issue": null,
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "We make yoghurt in Kisumu.",
+   "quoteEn": "We make yoghurt in Kisumu.",
+   "start": 0,
+   "end": 8,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "KD2",
+   "recordingId": "R-011",
+   "speakerId": "kisumu-dairy-fresh",
+   "speakerGroup": "member",
+   "type": "complaint",
+   "activity": null,
+   "industry": "dairy",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "kisumu.town",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": "domestic",
+   "issue": "refrigeration",
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "Power cuts kill our cold room.",
+   "quoteEn": "Power cuts kill our cold room.",
+   "start": 8,
+   "end": 16,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "KG1",
+   "recordingId": "R-012",
+   "speakerId": "kisumu-greens",
+   "speakerGroup": "member",
+   "type": "identity",
+   "activity": "vegetable grower",
+   "industry": "horticulture",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "kisumu.town",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": null,
+   "issue": null,
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "Tunauza mboga Kisumu.",
+   "quoteEn": "We sell vegetables in Kisumu.",
+   "start": 0,
+   "end": 8,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "KG2",
+   "recordingId": "R-012",
+   "speakerId": "kisumu-greens",
+   "speakerGroup": "member",
+   "type": "complaint",
+   "activity": null,
+   "industry": "horticulture",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "kisumu.town",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": "domestic",
+   "issue": "refrigeration",
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "Hatuna jokofu, mboga zinanyauka.",
+   "quoteEn": "We have no cold store; vegetables wilt.",
+   "start": 8,
+   "end": 16,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "L1",
+   "recordingId": "R-013",
+   "speakerId": "lake-trader",
+   "speakerGroup": "member",
+   "type": "identity",
+   "activity": "fish trader",
+   "industry": "fisheries",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "kisumu.town",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": null,
+   "issue": null,
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "We trade Nile perch from the lake.",
+   "quoteEn": "We trade Nile perch from the lake.",
+   "start": 0,
+   "end": 8,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "L2",
+   "recordingId": "R-013",
+   "speakerId": "lake-trader",
+   "speakerGroup": "member",
+   "type": "complaint",
+   "activity": null,
+   "industry": "fisheries",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "kisumu.town",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": "gulf",
+   "issue": "refrigeration",
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "Without reefer trucks we can't reach Gulf buyers.",
+   "quoteEn": "Without reefer trucks we can't reach Gulf buyers.",
+   "start": 8,
+   "end": 16,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "P1",
+   "recordingId": "R-014",
+   "speakerId": "kisumu-pack",
+   "speakerGroup": "member",
+   "type": "identity",
+   "activity": "packaging maker",
+   "industry": "packaging",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "kisumu.town",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": null,
+   "issue": null,
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "We make cartons in Kisumu.",
+   "quoteEn": "We make cartons in Kisumu.",
+   "start": 0,
+   "end": 8,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  },
+  {
+   "id": "P2",
+   "recordingId": "R-014",
+   "speakerId": "kisumu-pack",
+   "speakerGroup": "member",
+   "type": "complaint",
+   "activity": null,
+   "industry": "packaging",
+   "industrySource": "speech",
+   "product": null,
+   "placeId": "kisumu.town",
+   "placeSource": "speech",
+   "otherPlaceId": null,
+   "market": "domestic",
+   "issue": "packaging",
+   "ask": null,
+   "fact": null,
+   "quoteOrig": "Board costs keep rising.",
+   "quoteEn": "Board costs keep rising.",
+   "start": 8,
+   "end": 16,
+   "confidence": 0.92,
+   "linkedSectionId": null,
+   "correctedFrom": null
+  }
+ ],
+ "events": [
+  {
+   "id": "uhuru-2026",
+   "name": "Uhuru Gardens business engagement (sample)",
+   "dates": "2026-10-07/2026-10-09",
+   "venue": "Uhuru Gardens, Nairobi",
+   "status": "past"
+  },
+  {
+   "id": "mombasa-2026",
+   "name": "Mombasa Trade Week (sample)",
+   "dates": "2026-11-18/2026-11-20",
+   "venue": "Mombasa",
+   "status": "upcoming",
+   "public": true
+  }
+ ],
+ "stands": [
+  {
+   "eventId": "uhuru-2026",
+   "memberId": "rift-harvest",
+   "hall": "A",
+   "distanceBand": "near",
+   "contacts3Days": 30,
+   "sector": "horticulture"
+  },
+  {
+   "eventId": "uhuru-2026",
+   "memberId": "coast-spice",
+   "hall": "A",
+   "distanceBand": "near",
+   "contacts3Days": 20,
+   "sector": "spices"
+  },
+  {
+   "eventId": "uhuru-2026",
+   "memberId": "thika-grove",
+   "hall": "A",
+   "distanceBand": "near",
+   "contacts3Days": 19,
+   "sector": "nuts"
+  },
+  {
+   "eventId": "uhuru-2026",
+   "memberId": "kitui-blossom",
+   "hall": "D",
+   "distanceBand": "middle",
+   "contacts3Days": 12,
+   "sector": "honey"
+  },
+  {
+   "eventId": "uhuru-2026",
+   "memberId": "nyeri-coffee",
+   "hall": "C",
+   "distanceBand": "middle",
+   "contacts3Days": 9,
+   "sector": "coffee"
+  },
+  {
+   "eventId": "uhuru-2026",
+   "memberId": "machakos-leather",
+   "hall": "C",
+   "distanceBand": "middle",
+   "contacts3Days": 6,
+   "sector": "leather"
+  },
+  {
+   "eventId": "uhuru-2026",
+   "memberId": "elgon-dairy",
+   "hall": "F",
+   "distanceBand": "far",
+   "contacts3Days": 1,
+   "sector": "dairy",
+   "opportunities": 1
+  },
+  {
+   "eventId": "uhuru-2026",
+   "memberId": "savanna-gold",
+   "hall": "F",
+   "distanceBand": "far",
+   "contacts3Days": 3,
+   "sector": "honey"
+  },
+  {
+   "eventId": "uhuru-2026",
+   "memberId": "isiolo-drylands",
+   "hall": "B",
+   "distanceBand": "far",
+   "contacts3Days": 5,
+   "sector": "honey"
+  },
+  {
+   "eventId": "mombasa-2026",
+   "memberId": "savanna-gold",
+   "hall": "A",
+   "stand": "A4",
+   "distanceBand": "near",
+   "sector": "honey"
+  },
+  {
+   "eventId": "mombasa-2026",
+   "memberId": "kitui-blossom",
+   "hall": "A",
+   "stand": "A5",
+   "distanceBand": "near",
+   "sector": "honey"
+  },
+  {
+   "eventId": "mombasa-2026",
+   "memberId": "isiolo-drylands",
+   "hall": "A",
+   "stand": "A6",
+   "distanceBand": "near",
+   "sector": "honey"
+  }
+ ],
+ "issueCodes": [
+  "roads",
+  "power",
+  "water",
+  "refrigeration",
+  "storage",
+  "certification",
+  "export_documents",
+  "finance",
+  "prices",
+  "visibility",
+  "packaging",
+  "skills",
+  "security",
+  "weather",
+  "market_information",
+  "spoilage"
+ ],
+ "askCodes": [
+  "collaboration",
+  "mentor",
+  "finance",
+  "introduction"
+ ],
+ "lexicon": {
+  "honey": [
+   "nyuki",
+   "mzinga",
+   "mizinga",
+   "asali",
+   "bees",
+   "hives",
+   "honey"
+  ],
+  "dairy": [
+   "maziwa",
+   "milk",
+   "yoghurt"
+  ],
+  "fisheries": [
+   "samaki",
+   "fish",
+   "tilapia",
+   "perch"
+  ],
+  "horticulture": [
+   "mboga",
+   "vegetables"
+  ],
+  "roads": [
+   "barabara",
+   "road"
+  ],
+  "refrigeration": [
+   "friji",
+   "jokofu",
+   "cold room",
+   "reefer",
+   "fridge",
+   "chilled"
+  ],
+  "certification": [
+   "organic",
+   "fairtrade",
+   "cheti",
+   "certificate"
+  ],
+  "europe": [
+   "ulaya",
+   "europe"
+  ],
+  "gulf": [
+   "gulf",
+   "dubai",
+   "uarabuni"
+  ],
+  "domestic": [
+   "soko ya ndani",
+   "sokoni",
+   "local market"
+  ]
+ },
+ "users": [
+  {
+   "id": "u-amina",
+   "role": "member",
+   "memberId": "savanna-gold",
+   "label": "Amina Hassan · Savanna Gold"
+  },
+  {
+   "id": "u-mutua",
+   "role": "member",
+   "memberId": "kitui-blossom",
+   "label": "Mutua Ndeti · Kitui Blossom"
+  },
+  {
+   "id": "u-jane",
+   "role": "member",
+   "memberId": "mwala-hives",
+   "label": "Jane Mwende · Mwala Hives"
+  },
+  {
+   "id": "u-isiolo",
+   "role": "member",
+   "memberId": "isiolo-drylands",
+   "label": "Isiolo Drylands Honey"
+  },
+  {
+   "id": "u-elena",
+   "role": "buyer",
+   "counterpartyId": "elena",
+   "label": "Elena Vogt · Nordic Pantry"
+  },
+  {
+   "id": "u-yusuf",
+   "role": "buyer",
+   "counterpartyId": "yusuf",
+   "label": "Yusuf Al-Farsi · Gulf Fresh"
+  },
+  {
+   "id": "u-wanjiku",
+   "role": "investor",
+   "counterpartyId": "wanjiku",
+   "label": "Wanjiku Mwangi · East Africa Growth Fund"
+  },
+  {
+   "id": "u-peter",
+   "role": "partner",
+   "counterpartyId": "peter",
+   "label": "Peter Njoroge · Enterprise Guild"
+  },
+  {
+   "id": "u-kncci",
+   "role": "kncci_national",
+   "label": "KNCCI national secretariat"
+  },
+  {
+   "id": "u-machakos",
+   "role": "kncci_county",
+   "county": "machakos",
+   "label": "KNCCI Machakos officer"
+  }
+ ],
+ "introRequests": [],
+ "usageEvents": [],
+ "briefings": [],
+ "corrections": [],
+ "disagreements": [
+  {
+   "id": "DIS-1",
+   "memberId": "mwala-hives",
+   "kind": "sector",
+   "profileValue": "livestock",
+   "speechValue": "honey",
+   "sectionId": "J1",
+   "status": "open"
+  }
+ ]
+}
