@@ -83,22 +83,6 @@ export function Tabs({ tabs, current }: { tabs: { id: string; label: string }[];
   );
 }
 
-export function PublicBar({ action }: { action?: ReactNode }) {
-  return (
-    <header className="mkt-nav">
-      <Link href="/" className="mkt-brand-link">
-        <SokoMark />
-        <span>Soko</span>
-      </Link>
-      {action ?? (
-        <Link href="/signin" className="btn btn-dark">
-          Sign in <span className="node" aria-hidden>→</span>
-        </Link>
-      )}
-    </header>
-  );
-}
-
 export function Desk({
   allow,
   items,
@@ -159,7 +143,7 @@ export function Desk({
           );
         })}
         {rest.length ? (
-          <button type="button" className={moreOpen ? "is-active" : undefined} onClick={() => setMoreOpen((value) => !value)}>More</button>
+          <button type="button" aria-expanded={moreOpen} className={moreOpen ? "is-active" : undefined} onClick={() => setMoreOpen((value) => !value)}>More</button>
         ) : null}
       </nav>
       {moreOpen ? (

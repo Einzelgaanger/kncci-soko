@@ -35,7 +35,7 @@ function Assistant() {
         <form className="mt-6 max-w-2xl" onSubmit={(event) => { event.preventDefault(); log("search", { text }); }}>
           <label className="kicker" htmlFor="ask">Requirement, in a sentence</label>
           <textarea id="ask" className="mt-2 w-full p-4 text-lg" rows={4} value={text} onChange={(event) => setText(event.target.value)} />
-          <button className="btn mt-3">Read the requirement</button>
+          <button className="btn-pill mt-3">Read the requirement</button>
         </form>
       ) : null}
       {tab === "shortlist" ? (
@@ -70,7 +70,7 @@ function Assistant() {
       {tab === "compare" ? <p className="mt-4 text-sm">{picked.length ? picked.join(", ") : "Shortlist two businesses first."}</p> : null}
       {picked.length && user?.counterpartyId ? (
         <button
-          className="btn mt-6"
+          className="btn-pill mt-6"
           onClick={() => {
             const ordered = [...picked].sort((a, b) => (ranked.find((row) => row.member.id === b)?.score ?? 0) - (ranked.find((row) => row.member.id === a)?.score ?? 0));
             requestIntro({ counterpartyId: user.counterpartyId!, memberIds: [ordered[0]], requirementId: "R-ELENA", purpose: "buy", message: text });

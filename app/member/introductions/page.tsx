@@ -32,7 +32,7 @@ export default function MemberIntroductions() {
               <Steps steps={FLOW} current={stepFor(intro.status)} />
               <p className="text-sm text-muted">{intro.status.replaceAll("_", " ")} · {intro.message}</p>
               {intro.status === "awaiting_member" && !accepted ? (
-                <button className="mt-3 bg-acacia px-3 py-1 text-sm text-white" onClick={() => acceptIntro(intro.id)}>Accept the introduction</button>
+                <button className="mt-3 btn-pill btn-pill--sm" onClick={() => acceptIntro(intro.id)}>Accept the introduction</button>
               ) : null}
               {open ? <p className="mt-2 text-sm">Continue directly. KNCCI keeps the status only.</p> : null}
             </li>

@@ -39,7 +39,7 @@ function Hearing() {
       <h1 className="mt-2">What members said</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">Every share is counted from the sections at the moment you open the tab. One complaint counts once per speaker.</p>
       <Tabs current={tab} tabs={TABS} />
-      <div className="mt-4 grid items-start gap-6 lg:grid-cols-[1fr_16rem]">
+      <div className="mt-4 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
         <div>
           {tab === "map" ? (
             <>
@@ -115,7 +115,7 @@ function Hearing() {
               {state.disagreements.map((row) => (
                 <li key={row.id} className="border border-line p-3">
                   <p>{state.members.find((member) => member.id === row.memberId)?.name}: form says {row.profileValue}, speech says {row.speechValue}. {row.status}.</p>
-                  {row.status === "open" ? <button className="mt-2 bg-acacia px-3 py-1 text-sm text-white" onClick={() => confirmIdentity(row.memberId, "bees")}>Confirm bees</button> : null}
+                  {row.status === "open" ? <button className="mt-2 btn-pill btn-pill--sm" onClick={() => confirmIdentity(row.memberId, "bees")}>Confirm bees</button> : null}
                 </li>
               ))}
             </ul>
@@ -135,7 +135,7 @@ function Hearing() {
           {tab === "briefing" ? (
             <div className="mt-4 text-sm">
               <p>Baringo roads {report.baringoRoads.label}. Kisumu refrigeration {report.kisumuCold.label}. Europe honey certification {report.europeBlocked.label}.</p>
-              <button className="mt-3 bg-acacia px-3 py-1 text-white" onClick={() => saveBriefing("Hearing", { county, industry, market }, [report.baringoRoads.label, report.kisumuCold.label, report.europeBlocked.label])}>Save briefing</button>
+              <button className="mt-3 btn-pill btn-pill--sm" onClick={() => saveBriefing("Hearing", { county, industry, market }, [report.baringoRoads.label, report.kisumuCold.label, report.europeBlocked.label])}>Save briefing</button>
               <p className="mt-2 text-muted">{state.briefings.length} saved.</p>
             </div>
           ) : null}

@@ -26,7 +26,7 @@ export default function KncciIntroductions() {
               <p className="mt-2 text-sm">Accepted: {accepted ? "yes" : "not yet"}</p>
               {upcoming && (upcoming !== "introduced" || accepted) ? (
                 <button
-                  className="mt-3 bg-acacia px-3 py-1 text-sm text-white"
+                  className="mt-3 btn-pill btn-pill--sm"
                   onClick={() => {
                     const blocked = advanceIntro(intro.id);
                     setNote(blocked);

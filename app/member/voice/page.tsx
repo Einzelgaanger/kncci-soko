@@ -66,7 +66,7 @@ function Voice() {
               A clip may appear on my public profile.
             </label>
           </fieldset>
-          <button className="btn mt-4" onClick={useSample}>Submit note</button>
+          <button className="btn-pill mt-4" onClick={useSample}>Submit note</button>
           {phase !== "idle" ? <p className="mt-3 text-sm">{phase === "cut" ? `Cut into ${sections.length} sections` : phase === "transcribed" ? "Transcribed" : "Received"}</p> : null}
         </div>
       ) : null}
@@ -85,8 +85,8 @@ function Voice() {
           {disagreement ? (
             <div className="mb-4 border border-amber p-3">
               <p>Your note says you keep bees. The form says livestock.</p>
-              <button className="mt-2 bg-acacia px-3 py-1 text-sm text-white" onClick={() => confirmIdentity(member!.id, "bees")}>Bees</button>
-              <button className="ml-2 border border-line px-3 py-1 text-sm" onClick={() => confirmIdentity(member!.id, "profile")}>Keep the form</button>
+              <button className="mt-2 btn-pill btn-pill--sm" onClick={() => confirmIdentity(member!.id, "bees")}>Bees</button>
+              <button className="ml-2 btn-pill btn-pill--ghost btn-pill--sm" onClick={() => confirmIdentity(member!.id, "profile")}>Keep the form</button>
             </div>
           ) : null}
           {revealed ? sections.map((section) => (

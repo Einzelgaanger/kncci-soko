@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
   return (
     <header className="page-hero">
-      <span className="page-hero__tick" aria-hidden />
       <div className="page-hero__copy">
+        <span className="eyebrow-rule" aria-hidden />
         <h1>{title}</h1>
         {subtitle ? <p>{subtitle}</p> : null}
       </div>

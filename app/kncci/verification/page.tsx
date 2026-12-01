@@ -14,7 +14,7 @@ export default function VerificationPage() {
           <li key={row.id} className="border border-line p-3">
             <p>{state.members.find((member) => member.id === row.memberId)?.name}</p>
             <p className="text-sm">Profile {row.profileValue}. Speech {row.speechValue}. {row.status}.</p>
-            {row.status === "open" ? <button className="mt-2 bg-acacia px-3 py-1 text-sm text-white" onClick={() => confirmIdentity(row.memberId, "bees")}>Confirm the speech</button> : null}
+            {row.status === "open" ? <button className="mt-2 btn-pill btn-pill--sm" onClick={() => confirmIdentity(row.memberId, "bees")}>Confirm the speech</button> : null}
           </li>
         ))}
       </ul>
