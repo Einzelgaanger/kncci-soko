@@ -7,6 +7,7 @@ import { MemberEvidence } from "@/components/evidence";
 import { KenyaMap, type MapPoint } from "@/components/kenya-map";
 import { EmptyShell, Funnel, PageHeader, RuleCard } from "@/components/portal";
 import { CorpusStrip, Matrix } from "@/components/viz/matrix";
+import { MARKET_NAMES } from "@/lib/read";
 import { ShareText } from "@/components/viz/band-legend";
 import { corpusShape, industryRows, localityRows, marketRows, placeReadings } from "@/lib/atlas";
 import { partyNameFor, viewerOf } from "@/lib/access";
@@ -27,7 +28,8 @@ const TABS = [
 ];
 
 function pretty(value: string) {
-  return value.replaceAll("_", " ");
+  const text = value.replaceAll("_", " ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 function Hearing() {
@@ -134,7 +136,7 @@ function Hearing() {
   const selectedIndustryReading = industryBanded.filter((row) => row.industry === industry);
 
   return (
-    <div>
+    <>
       <PageHeader
         title="What members said"
         subtitle={`${shape.speakers} speakers heard · ${shape.sections} sections. Shares are of members heard, not of all members. One complaint counts once per speaker.`}
@@ -199,12 +201,14 @@ function Hearing() {
                 bands
                 onCell={(row, cell) => setSpan(state.sections.find((s) => s.speakerId === cell.numerIds[0] && s.issue === cell.issue)?.id ?? null)}
               />
-              <ul className="mt-3 text-sm">
+              <p className="mt-6 text-base font-bold">Complaints heard in {countyName}</p>
+              <p className="mt-1 text-sm text-muted">Open one to read the span beside the map.</p>
+              <ul className="section-list">
                 {state.sections
                   .filter((item) => item.type === "complaint" && inCounty(item, county, state.gazetteer))
                   .map((item) => (
                     <li key={item.id}>
-                      <button className="underline" type="button" onClick={() => setSpan(item.id)}>
+                      <button className={span === item.id ? "is-on" : undefined} type="button" onClick={() => setSpan(item.id)}>
                         {nameOf(item.speakerId)} · {item.industry} · {pretty(item.issue ?? "")}
                         {item.linkedSectionId ? " · ↳ linked consequence" : ""}
                       </button>
@@ -221,9 +225,9 @@ function Hearing() {
 
           {tab === "industry" ? (
             <div>
-              <div className="flex flex-wrap gap-3 text-sm">
+              <div className="flex flex-wrap gap-2">
                 {industries.map((item) => (
-                  <button key={item} type="button" className={item === industry ? "font-bold" : "text-muted"} onClick={() => setIndustry(item)}>
+                  <button key={item} type="button" className={item === industry ? "btn-pill btn-pill--sm capitalize" : "btn-pill btn-pill--ghost btn-pill--sm capitalize"} onClick={() => setIndustry(item)}>
                     {item}
                   </button>
                 ))}
@@ -237,9 +241,9 @@ function Hearing() {
                   .map((row) => (
                     <p key={`${row.industry}-${row.issue}`}>
                       <span className="font-bold capitalize">{pretty(row.issue)}</span> · {RISK_LABELS[row.band][row.band === "place" ? "industry" : "place"]} ·{" "}
-                      <ShareText n={row.reading.n} N={row.reading.N} /> across {row.reading.spread} counties.
+                      <ShareText n={row.reading.n} N={row.reading.N} /> across {row.reading.spread} {row.reading.spread === 1 ? "county" : "counties"}.
                       {row.overlap[0]
-                        ? ` ${row.overlap[0].speakers} of these sit in ${row.overlap[0].county}, where the same issue is a place problem.`
+                        ? ` ${row.overlap[0].speakers} of these sit in ${state.gazetteer.find((place) => place.id === row.overlap[0].county)?.name ?? row.overlap[0].county}, where the same issue is a place problem.`
                         : ""}
                     </p>
                   ))}
@@ -262,10 +266,10 @@ function Hearing() {
 
           {tab === "market" ? (
             <div>
-              <div className="flex flex-wrap gap-3 text-sm">
+              <div className="flex flex-wrap gap-2">
                 {["domestic", "eac", "comesa", "europe", "gulf", "asia"].map((item) => (
-                  <button key={item} type="button" className={market === item ? "font-bold" : "text-muted"} onClick={() => setMarket(item)}>
-                    {item}
+                  <button key={item} type="button" className={market === item ? "btn-pill btn-pill--sm" : "btn-pill btn-pill--ghost btn-pill--sm"} onClick={() => setMarket(item)}>
+                    {MARKET_NAMES[item] ?? item}
                   </button>
                 ))}
               </div>
@@ -278,8 +282,8 @@ function Hearing() {
               ) : null}
               <p className="mt-3 text-sm">
                 {speakers(state.sections, (item) => item.market === market).size
-                  ? `${speakers(state.sections, (item) => item.market === market).size} speakers named ${market}.`
-                  : `No speaker named ${market} yet — the matrix still shows every market that has been named elsewhere.`}
+                  ? `${speakers(state.sections, (item) => item.market === market).size} speakers named ${MARKET_NAMES[market] ?? market}.`
+                  : `No speaker named ${MARKET_NAMES[market] ?? market} yet — the matrix still shows every market that has been named elsewhere.`}
               </p>
               <Matrix
                 title="Market by issue"
@@ -305,53 +309,70 @@ function Hearing() {
                   { id: "ask", label: "Ask-shaped complaints", count: state.sections.filter((item) => item.type === "complaint" && item.issue === "finance").length },
                 ]}
               />
-              <p className="font-bold">Low confidence</p>
-              {low.length === 0 ? <p className="text-muted">No section sits below 0.9.</p> : null}
-              {low.map((item) => (
-                <p key={item.id}>
-                  {item.id} · {item.confidence} · {CODEBOOK[item.issue ?? ""] ?? item.type}.{" "}
-                  <button type="button" className="underline" onClick={() => setSpan(item.id)}>Open</button>
-                </p>
-              ))}
-              <p className="font-bold">Disagreements</p>
-              {state.disagreements.map((row) => (
-                <div key={row.id}>
-                  <p>
-                    {nameOf(row.memberId)}: form says {row.profileValue}, speech says {row.speechValue}. {row.status}.
-                  </p>
-                  {row.status === "open" ? (
-                    <div className="mt-1 flex gap-2">
-                      <button className="btn-pill btn-pill--sm" type="button" onClick={() => resolveDisagreement(row.id, "speech")}>Use the speech</button>
-                      <button className="btn-pill btn-pill--ghost btn-pill--sm" type="button" onClick={() => resolveDisagreement(row.id, "profile")}>Keep the form</button>
-                    </div>
-                  ) : null}
-                </div>
-              ))}
-              <p className="font-bold">Volume checks</p>
-              {state.sections
-                .filter((item) => item.type === "fact" && typeof item.fact?.value === "number")
-                .map((item) => {
-                  const member = state.members.find((row) => row.id === item.speakerId);
-                  const filed = member?.products[0]?.monthlyVolume;
-                  if (filed == null || filed === item.fact?.value) return null;
-                  return (
-                    <p key={item.id}>
-                      {nameOf(item.speakerId)} said {item.fact?.value}. The file says {filed}.{" "}
-                      <button type="button" className="underline" onClick={() => openVolumeCheck(item.speakerId, item.id)}>Open a volume check</button>
-                    </p>
-                  );
-                })}
-              <p className="font-bold">Ask-shaped complaints</p>
-              {state.sections
-                .filter((item) => item.type === "complaint" && item.issue === "finance")
-                .map((item) => (
-                  <p key={item.id}>
-                    {nameOf(item.speakerId)} · {CODEBOOK.finance}{" "}
-                    <button type="button" className="underline" onClick={() => correctSection(item.id, { type: "ask", issue: null })}>Retype as an ask</button>
+              <section className="review-block">
+                <p className="review-block__title">Low confidence</p>
+                {low.length === 0 ? <p className="text-muted">No section sits below 0.9.</p> : null}
+                {low.map((item) => (
+                  <p key={item.id} className="review-row">
+                    <span>
+                      {nameOf(item.speakerId)} · section {item.id} · {Math.round(item.confidence * 100)}% sure it is {item.type === "ask" ? "an ask" : `a ${item.type}`}
+                      {item.issue ? ` about ${pretty(item.issue).toLowerCase()}` : ""}
+                      {CODEBOOK[item.issue ?? item.type] ? <span className="block text-muted">{CODEBOOK[item.issue ?? item.type]}</span> : null}
+                    </span>
+                    <button type="button" className="linkish" onClick={() => setSpan(item.id)}>Open span</button>
                   </p>
                 ))}
-              <p>
-                {state.corrections.length} corrections on the log. {state.sections.filter((item) => item.linkedSectionId).length} notes are linked to a cause.
+              </section>
+              <section className="review-block">
+                <p className="review-block__title">Disagreements</p>
+                {state.disagreements.map((row) => (
+                  <div key={row.id} className="review-row">
+                    <span>
+                      {nameOf(row.memberId)}: the form says <strong>{row.profileValue}</strong>, the speech says <strong>{row.speechValue}</strong>.{" "}
+                      <span className="text-muted">{pretty(row.status)}.</span>
+                    </span>
+                    {row.status === "open" ? (
+                      <div className="flex gap-2">
+                        <button className="btn-pill btn-pill--sm" type="button" onClick={() => resolveDisagreement(row.id, "speech")}>Use the speech</button>
+                        <button className="btn-pill btn-pill--ghost btn-pill--sm" type="button" onClick={() => resolveDisagreement(row.id, "profile")}>Keep the form</button>
+                      </div>
+                    ) : null}
+                  </div>
+                ))}
+              </section>
+              <section className="review-block">
+                <p className="review-block__title">Volume checks</p>
+                {state.sections
+                  .filter((item) => item.type === "fact" && typeof item.fact?.value === "number")
+                  .map((item) => {
+                    const member = state.members.find((row) => row.id === item.speakerId);
+                    const filed = member?.products[0]?.monthlyVolume;
+                    if (filed == null || filed === item.fact?.value) return null;
+                    return (
+                      <p key={item.id} className="review-row">
+                        <span>
+                          {nameOf(item.speakerId)} said {Number(item.fact?.value).toLocaleString("en-GB")} kg a month. The file says {filed.toLocaleString("en-GB")} kg.
+                        </span>
+                        <button type="button" className="linkish" onClick={() => openVolumeCheck(item.speakerId, item.id)}>Open a volume check</button>
+                      </p>
+                    );
+                  })}
+              </section>
+              <section className="review-block">
+                <p className="review-block__title">Ask-shaped complaints</p>
+                {state.sections
+                  .filter((item) => item.type === "complaint" && item.issue === "finance")
+                  .map((item) => (
+                    <p key={item.id} className="review-row">
+                      <span>{nameOf(item.speakerId)} · {CODEBOOK.finance}</span>
+                      <button type="button" className="linkish" onClick={() => correctSection(item.id, { type: "ask", issue: null })}>Retype as an ask</button>
+                    </p>
+                  ))}
+              </section>
+              <p className="text-muted">
+                {state.corrections.length} {state.corrections.length === 1 ? "correction" : "corrections"} on the log.{" "}
+                {state.sections.filter((item) => item.linkedSectionId).length}{" "}
+                {state.sections.filter((item) => item.linkedSectionId).length === 1 ? "note is" : "notes are"} linked to a cause.
               </p>
             </div>
           ) : null}
@@ -362,8 +383,8 @@ function Hearing() {
                 {state.requirements
                   .filter((item) => item.status === "active")
                   .map((requirement) => (
-                    <button key={requirement.id} type="button" className={reqId === requirement.id ? "font-bold" : "text-muted"} onClick={() => setReqId(requirement.id)}>
-                      {requirement.productFamily} · {requirement.monthlyVolume.toLocaleString("en-GB")} {requirement.unit}
+                    <button key={requirement.id} type="button" className={reqId === requirement.id ? "btn-pill btn-pill--sm" : "btn-pill btn-pill--ghost btn-pill--sm"} onClick={() => setReqId(requirement.id)}>
+                      {pretty(requirement.productFamily)} · {requirement.monthlyVolume.toLocaleString("en-GB")} {requirement.unit}
                     </button>
                   ))}
               </div>
@@ -392,8 +413,8 @@ function Hearing() {
 
           {tab === "briefing" ? (
             <div className="mt-2 text-sm space-y-3">
-              <p className="font-bold">{drafted.title}</p>
-              <ul className="space-y-2">
+              <p className="text-base font-bold">{drafted.title}</p>
+              <ul className="briefing-draft">
                 {drafted.lines.map((line, index) => (
                   <li key={`${line.kind}-${index}`} className={line.publishable ? "" : "text-muted"}>
                     {line.text}
@@ -458,7 +479,7 @@ function Hearing() {
           )}
         </aside>
       </div>
-    </div>
+    </>
   );
 }
 

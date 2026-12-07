@@ -94,104 +94,106 @@ export function KenyaMap({
     });
 
   return (
-    <div className="floor-map">
-      {layers?.length ? (
-        <div className="map-toolbar">
-          <div className="seg" role="group" aria-label="Map layer">
-            {layers.map((item) => (
-              <button key={item} type="button" aria-pressed={item === active} onClick={() => onLayer?.(item)}>
-                {LAYER_LABELS[item]}
+    <div className="floor-map-wrap">
+      <div className="floor-map">
+        {layers?.length ? (
+          <div className="map-toolbar">
+            <div className="seg" role="group" aria-label="Map layer">
+              {layers.map((item) => (
+                <button key={item} type="button" aria-pressed={item === active} onClick={() => onLayer?.(item)}>
+                  {LAYER_LABELS[item]}
+                </button>
+              ))}
+            </div>
+            {issues.length && active === "risk" ? (
+              <label className="map-filter">
+                <span>Issue</span>
+                <select value={issueFilter ?? ""} onChange={(e) => onIssue?.(e.target.value)}>
+                  <option value="">All issues</option>
+                  {issues.map((issue) => (
+                    <option key={issue} value={issue}>{pretty(issue)}</option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+            {industries.length && active === "risk" ? (
+              <label className="map-filter">
+                <span>Industry</span>
+                <select value={industryFilter ?? ""} onChange={(e) => onIndustry?.(e.target.value)}>
+                  <option value="">All industries</option>
+                  {industries.map((industry) => (
+                    <option key={industry} value={industry}>{pretty(industry)}</option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+            {active === "risk" && (issueFilter || industryFilter || bandFilter) ? (
+              <button
+                type="button"
+                className="linkish text-sm"
+                onClick={() => {
+                  onIssue?.("");
+                  onIndustry?.("");
+                  onBandFilter?.(null);
+                }}
+              >
+                Clear filters
               </button>
-            ))}
+            ) : null}
           </div>
-          {issues.length && active === "risk" ? (
-            <label className="map-filter">
-              <span>Issue</span>
-              <select value={issueFilter ?? ""} onChange={(e) => onIssue?.(e.target.value)}>
-                <option value="">All issues</option>
-                {issues.map((issue) => (
-                  <option key={issue} value={issue}>{pretty(issue)}</option>
-                ))}
-              </select>
-            </label>
-          ) : null}
-          {industries.length && active === "risk" ? (
-            <label className="map-filter">
-              <span>Industry</span>
-              <select value={industryFilter ?? ""} onChange={(e) => onIndustry?.(e.target.value)}>
-                <option value="">All industries</option>
-                {industries.map((industry) => (
-                  <option key={industry} value={industry}>{pretty(industry)}</option>
-                ))}
-              </select>
-            </label>
-          ) : null}
-          {active === "risk" && (issueFilter || industryFilter || bandFilter) ? (
-            <button
-              type="button"
-              className="linkish text-sm"
-              onClick={() => {
-                onIssue?.("");
-                onIndustry?.("");
-                onBandFilter?.(null);
-              }}
-            >
-              Clear filters
-            </button>
-          ) : null}
-        </div>
-      ) : null}
-      <Canvas points={points} mode={active} />
-      <div className="floor-map__side">
-        {active === "risk" && bandCounts ? (
-          <BandLegend counts={bandCounts} kind={legendKind} active={bandFilter} onSelect={onBandFilter} />
-        ) : active === "supply" ? (
-          <p className="map-side-note">Darker counties publish more monthly volume. Counties are listed by kg.</p>
-        ) : active === "heard" ? (
-          <p className="map-side-note">Darker counties have more speakers heard. Hatch means published but not heard yet.</p>
         ) : null}
-        <div className="map-key">
-        {listed.length === 0 ? <p className="map-side-note">No county in this band.</p> : null}
-        {listed.slice(0, 24).map((point) => {
-          const bandLabel = point.masked
-            ? "Too few heard to show"
-            : point.emptyFloor
-              ? "No members on the floor"
-              : point.band
-                ? RISK_LABELS[point.band].place
-                : null;
-          const share =
-            point.readingN != null && point.readingNTotal != null
-              ? formatShare(point.readingN, point.readingNTotal).text
-              : null;
-          const value =
-            active === "supply"
-              ? `${(point.kg ?? 0).toLocaleString("en-GB")} kg`
-              : active === "risk" && bandLabel
-                ? bandLabel
-                : active === "heard"
-                  ? `${point.speakers} heard`
-                  : point.speakers || point.members;
-          const published = `${point.members} published`;
-          const detail =
-            active === "risk" && point.topIssue
-              ? `${pretty(point.topIssue)}${share ? ` · ${share}` : ""}`
-              : active === "classic" && point.speakers
-                ? `${point.speakers} speakers · ${published}`
-                : published;
-          const line = (
-            <>
-              <span className="map-key__name">{point.name}</span>
-              <strong>{value}</strong>
-              <span className="map-key__detail">{detail}</span>
-            </>
-          );
-          return point.href ? (
-            <Link key={point.id} href={point.href}>{line}</Link>
-          ) : (
-            <div key={point.id}>{line}</div>
-          );
-        })}
+        <Canvas points={points} mode={active} />
+        <div className="floor-map__side">
+          {active === "risk" && bandCounts ? (
+            <BandLegend counts={bandCounts} kind={legendKind} active={bandFilter} onSelect={onBandFilter} />
+          ) : active === "supply" ? (
+            <p className="map-side-note">Darker counties publish more monthly volume. Counties are listed by kg.</p>
+          ) : active === "heard" ? (
+            <p className="map-side-note">Darker counties have more speakers heard. Hatch means published but not heard yet.</p>
+          ) : null}
+          <div className="map-key">
+            {listed.length === 0 ? <p className="map-side-note">No county in this band.</p> : null}
+            {listed.slice(0, 24).map((point) => {
+              const bandLabel = point.masked
+                ? "Too few heard to show"
+                : point.emptyFloor
+                  ? "No members on the floor"
+                  : point.band
+                    ? RISK_LABELS[point.band].place
+                    : null;
+              const share =
+                point.readingN != null && point.readingNTotal != null
+                  ? formatShare(point.readingN, point.readingNTotal).text
+                  : null;
+              const value =
+                active === "supply"
+                  ? `${(point.kg ?? 0).toLocaleString("en-GB")} kg`
+                  : active === "risk" && bandLabel
+                    ? bandLabel
+                    : active === "heard"
+                      ? `${point.speakers} heard`
+                      : point.speakers || point.members;
+              const published = `${point.members} published`;
+              const detail =
+                active === "risk" && point.topIssue
+                  ? `${pretty(point.topIssue)}${share ? ` · ${share}` : ""}`
+                  : active === "classic" && point.speakers
+                    ? `${point.speakers} speakers · ${published}`
+                    : published;
+              const line = (
+                <>
+                  <span className="map-key__name">{point.name}</span>
+                  <strong>{value}</strong>
+                  <span className="map-key__detail">{detail}</span>
+                </>
+              );
+              return point.href ? (
+                <Link key={point.id} href={point.href}>{line}</Link>
+              ) : (
+                <div key={point.id}>{line}</div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>

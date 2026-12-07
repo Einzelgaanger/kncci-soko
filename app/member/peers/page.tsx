@@ -21,19 +21,19 @@ export default function PeersPage() {
       <PageHeader title="Peers" subtitle="Published businesses in the same sector or the same county. Volume is theirs, not a ranking of who should be introduced." />
       <div className="portal-metrics">
         <StatCard label="Peers" value={peers.length} />
-        <StatCard label="Same sector" value={sameSector.length} detail={member.sector} />
+        <StatCard label="Same sector" value={sameSector.length} detail={`${member.sector[0].toUpperCase()}${member.sector.slice(1)}`} />
         <StatCard label="Same county" value={sameCounty.length} />
         <StatCard label="Open to aggregate" value={peers.filter((item) => item.aggregationOpen).length} tone="gold" />
       </div>
       <PortalSection title="Beside you" desc={`Your file is ${monthlyKg(member).toLocaleString("en-GB")} kg. The difference is their published volume minus yours.`}>
         <div className="table-wrap">
           <table className="obj-table">
-            <thead><tr><th>Business</th><th>Link</th><th>Place</th><th>kg</th><th>Versus you</th><th>Docs</th><th>Stage</th><th>Notes</th></tr></thead>
+            <thead><tr><th>Business</th><th>Link</th><th>Place</th><th>kg / month</th><th>Versus you</th><th>Docs</th><th>Stage</th><th>Notes</th></tr></thead>
             <tbody>
               {peers.map((peer) => {
                 const kg = monthlyKg(peer);
                 const delta = kg - monthlyKg(member);
-                const link = [peer.sector === member.sector ? "sector" : null, countyOf(peer.placeId, state.gazetteer) === county ? "county" : null].filter(Boolean).join(" + ");
+                const link = [peer.sector === member.sector ? "Same sector" : null, countyOf(peer.placeId, state.gazetteer) === county ? "Same county" : null].filter(Boolean).join(", ");
                 const named = namedInNote(member.id, peer, state.sections, (placeId) => countyOf(placeId, state.gazetteer));
                 return (
                   <tr key={peer.id}>
@@ -44,7 +44,7 @@ export default function PeersPage() {
                     <td className="num">{delta > 0 ? "+" : ""}{delta.toLocaleString("en-GB")}</td>
                     <td className="num">{verifiedDocs(peer)}/{peer.documents.length}</td>
                     <td className="num">{readinessStage(peer)}</td>
-                    <td>{[peer.aggregationOpen ? "aggregate" : null, peer.mentorshipSought ? "seeking a mentor" : null].filter(Boolean).join(" · ") || "—"}</td>
+                    <td>{[peer.aggregationOpen ? "Open to aggregate" : null, peer.mentorshipSought ? "Seeking a mentor" : null].filter(Boolean).join(", ") || "—"}</td>
                   </tr>
                 );
               })}

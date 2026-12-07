@@ -118,7 +118,7 @@ export default function DirectoryPage() {
                     <li key={member.id} className="group relative grid items-center gap-x-6 gap-y-1 border-t border-gray-200 py-5 sm:grid-cols-[1.4fr_0.8fr_auto]">
                       <div className="min-w-0">
                         <strong className="block text-base font-semibold text-forest">{member.name}</strong>
-                        <span className="block text-sm text-sage">{place?.name}{county ? `, ${county.name}` : ""}</span>
+                        <span className="block text-sm text-sage"><span className="capitalize">{member.sector}</span> · {place?.name}{county && county.name !== place?.name ? `, ${county.name}` : ""}</span>
                         <span className="mt-1 flex flex-wrap gap-1">{member.documents.filter((document) => document.status === "verified").map((document) => <span key={document.type} className="rounded-full bg-[#e7f6d4] px-2 py-0.5 text-xs text-forest">{document.type}</span>)}</span>
                       </div>
                       <span className={cn("text-sm text-sage", !kg && "capitalize")}>

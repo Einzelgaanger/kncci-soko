@@ -7,7 +7,7 @@ import { PageHeader, PortalSection, StatCard } from "@/components/portal";
 import { partyNameFor, viewerOf } from "@/lib/access";
 import { countyOf } from "@/lib/hearing";
 import { readinessStage, scoreBusiness } from "@/lib/match";
-import { monthlyKg, placePath, speakerName, stageLabel, verifiedDocs } from "@/lib/read";
+import { MARKET_NAMES, MONTH_NAMES as MONTHS, monthlyKg, placePath, speakerName, stageLabel, verifiedDocs } from "@/lib/read";
 import { useSoko } from "@/lib/store";
 
 export default function MemberFile() {
@@ -29,7 +29,7 @@ export default function MemberFile() {
       <PageHeader title={member.name} subtitle={`${placePath(member.placeId, state.gazetteer)} · ${member.sector} · ${member.published ? "published" : "unpublished"}`} />
       <div className="portal-metrics">
         <StatCard label="Monthly volume" value={monthlyKg(member).toLocaleString("en-GB")} detail="kg on the file" />
-        <StatCard label="Readiness" value={stageLabel(member)} detail={`Stage number ${readinessStage(member)}`} tone={member.kncciFlag ? "gold" : "lime"} />
+        <StatCard label="Readiness" value={stageLabel(member)} detail={`Stage ${readinessStage(member)} of 2`} tone={member.kncciFlag ? "gold" : "lime"} />
         <StatCard label="Documents verified" value={`${verifiedDocs(member)}/${member.documents.length}`} />
         <StatCard label="Speech sections" value={outside ? "—" : notes.length} detail={outside ? `Speech is held by the ${chapter} chapter.` : `${new Set(notes.map((section) => section.type)).size} kinds`} href="/kncci/hearing" />
       </div>
@@ -37,7 +37,7 @@ export default function MemberFile() {
         <div className="prop-grid wide">
           <div className="prop"><span>Record</span><strong className="mono">{member.id}</strong></div>
           <div className="prop"><span>Contact</span><strong>{user?.role === "kncci_county" && countyOf(member.placeId, state.gazetteer) !== user.county ? `Held by the ${state.gazetteer.find((place) => place.id === countyOf(member.placeId, state.gazetteer))?.name ?? "county"} chapter and the secretariat.` : member.contact}</strong></div>
-          <div className="prop"><span>Markets</span><strong>{member.targetMarkets.join(", ") || "—"}</strong></div>
+          <div className="prop"><span>Markets</span><strong>{member.targetMarkets.map((market) => MARKET_NAMES[market] ?? market).join(", ") || "—"}</strong></div>
           <div className="prop"><span>Export experience</span><strong>{member.exportExperience.join(", ") || "None on file"}</strong></div>
           <div className="prop"><span>Aggregation</span><strong>{member.aggregationOpen ? "Open" : "Not offered"}</strong></div>
           <div className="prop"><span>Mentorship</span><strong>{member.mentorshipSought ? "Sought" : "Not sought"}</strong></div>
@@ -72,7 +72,7 @@ export default function MemberFile() {
                   <td>{product.name}</td>
                   <td className="num">{product.monthlyVolume?.toLocaleString("en-GB") ?? "—"} {product.unit}</td>
                   <td className="num">{product.minQty?.toLocaleString("en-GB") ?? "—"}</td>
-                  <td className="mono">{product.seasonMonths.join(", ") || "—"}</td>
+                  <td>{product.seasonMonths.map((month) => MONTHS[month - 1] ?? month).join(", ") || "—"}</td>
                 </tr>
               ))}
             </tbody>

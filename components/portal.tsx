@@ -69,18 +69,34 @@ export function WaitingOn({ label, mine }: { label: string; mine?: boolean }) {
   return <span className={mine ? "chip chip-amber" : "chip chip-ink"}>{label}</span>;
 }
 
-export function RuleCard({ title, rules }: { title: string; rules: { label: string; met: boolean; detail: string }[] }) {
+export function RuleCard({
+  title,
+  rules,
+  href,
+  action,
+}: {
+  title: string;
+  rules: { label: string; met: boolean; detail: string }[];
+  href?: string;
+  action?: string;
+}) {
   return (
-    <article className="evidence">
-      <p className="font-bold">{title}</p>
-      <ul className="mt-2 space-y-1 text-sm">
+    <article className="evidence rule-card">
+      <p className="rule-card__title">{title}</p>
+      <ul className="rule-card__rules">
         {rules.map((rule) => (
-          <li key={rule.label} className="flex justify-between gap-3">
-            <span>{rule.label}</span>
-            <span>{rule.met ? "Met" : "Open"} · {rule.detail}</span>
+          <li key={rule.label}>
+            <span className={rule.met ? "rule-mark is-met" : "rule-mark"}>{rule.met ? "Met" : "Open"}</span>
+            <span className="rule-label">{rule.label}</span>
+            <span className="rule-detail">{rule.detail}</span>
           </li>
         ))}
       </ul>
+      {href ? (
+        <Link className="rule-card__action" href={href}>
+          {action ?? "Open"}
+        </Link>
+      ) : null}
     </article>
   );
 }

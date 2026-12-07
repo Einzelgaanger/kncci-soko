@@ -107,13 +107,20 @@ function loadCounties() {
 function FitKenya() {
   const map = useMap();
   useEffect(() => {
-    map.fitBounds(
-      [
-        [-4.72, 33.9],
-        [5.05, 41.91],
-      ],
-      { padding: [16, 16] },
-    );
+    const fit = () => {
+      map.invalidateSize();
+      map.fitBounds(
+        [
+          [-4.72, 33.9],
+          [5.05, 41.91],
+        ],
+        { padding: [12, 12] },
+      );
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
   }, [map]);
   return null;
 }
@@ -142,9 +149,9 @@ export default function KenyaMapCanvas({ points, mode = "classic" }: { points: M
 
   return (
     <div className="real-map">
-      <MapContainer center={[-0.23, 37.9]} zoom={6} scrollWheelZoom={false} attributionControl className="real-map__canvas">
+      <MapContainer center={[-0.23, 37.9]} zoom={6} zoomSnap={0.25} scrollWheelZoom={false} attributionControl className="real-map__canvas">
         <TileLayer
-          attribution='Tiles &copy; Esri &mdash; Sources: Esri, HERE, Garmin, USGS, Intermap, INCREMENT P, NRCan, Esri Japan, METI, Esri China (Hong Kong), Esri Korea, Esri (Thailand), NGCC, &copy; OpenStreetMap contributors, and the GIS User Community'
+          attribution='Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap'
           url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
         />
         <FitKenya />

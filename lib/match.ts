@@ -51,12 +51,13 @@ export function offeredVolume(member: Member, requirement?: Requirement) {
 export function readyForAsk(member: Member, requirement: Requirement) {
   const stage = readinessStage(member);
   const rules = [
-    { label: "Stage 2", met: stage === 2, detail: `Stage ${stage}` },
+    { label: "Export readiness stage 2", met: stage === 2, detail: `Now at stage ${stage}` },
     ...requirement.certificates.map((name) => {
       const document = member.documents.find((item) => item.type.toLowerCase() === name.toLowerCase());
-      return { label: name, met: document?.status === "verified", detail: document?.status.replaceAll("_", " ") ?? "not on file" };
+      const status = document?.status.replaceAll("_", " ") ?? "not on file";
+      return { label: name, met: document?.status === "verified", detail: status[0].toUpperCase() + status.slice(1) };
     }),
-    { label: "Open for an export introduction", met: !gated(member), detail: gated(member) ? "Closed" : "Open" },
+    { label: "Open for an export introduction", met: !gated(member), detail: gated(member) ? "On the mentoring route" : "Cleared by the Chamber" },
   ];
   const ready = stageThree(member, requirement) && !gated(member);
   return { ready, rules };
@@ -82,7 +83,7 @@ export function scoreBusiness(member: Member, requirement: Requirement) {
   const offered = offeredVolume(member, requirement);
   const volumePoints = Math.round(20 * Math.min(1, offered / Math.max(1, requirement.monthlyVolume)));
   score += volumePoints;
-  reasons.push(`About ${offered} ${requirement.unit} a month covers ${Math.round((offered / requirement.monthlyVolume) * 100)}% of ${requirement.monthlyVolume} ${requirement.unit} alone.`);
+  reasons.push(`About ${offered.toLocaleString("en-GB")} ${requirement.unit} a month covers ${Math.round((offered / requirement.monthlyVolume) * 100)}% of the ${requirement.monthlyVolume.toLocaleString("en-GB")} ${requirement.unit} asked.`);
 
   const membership = member.verified ? 5 : 0;
   if (member.verified) {

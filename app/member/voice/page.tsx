@@ -4,8 +4,9 @@ import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { SpanPlayer, Tabs } from "@/components/chrome";
 import { ErrorSummary, Steps } from "@/components/civic";
-import { EmptyShell } from "@/components/portal";
+import { EmptyShell, PageHeader, PortalSection } from "@/components/portal";
 import { countyOf } from "@/lib/hearing";
+import { marketName } from "@/lib/read";
 import { useSoko } from "@/lib/store";
 
 function Voice() {
@@ -41,64 +42,69 @@ function Voice() {
   const step = phase === "cut" ? 3 : phase === "transcribed" ? 2 : phase === "received" ? 1 : 0;
 
   return (
-    <div>
-      <p className="kicker">Voice</p>
-      <h1 className="mt-2">A voice note for the Kenya National Chamber of Commerce and Industry</h1>
+    <>
+      <PageHeader title="Voice" subtitle="A voice note for the Kenya National Chamber of Commerce and Industry. Speak in Kiswahili or English; complaints stay with the Chamber." />
       <Tabs current={tab} tabs={[{ id: "record", label: "Record" }, { id: "transcripts", label: "My transcripts" }, { id: "sections", label: "My sections" }, { id: "briefings", label: "Briefings" }]} />
       {tab === "record" ? (
-        <div className="mt-4 max-w-2xl">
-          <p>Speak in Kiswahili or English. With your consent, the note is received, transcribed, and cut into sections. The Kenya National Chamber of Commerce and Industry can then join every bee farmer, split a county by the problem people named, and keep a place problem separate from an industry problem.</p>
-          <Steps steps={["Consent", "Received", "Transcribed", "Cut into sections"]} current={step} />
-          {error ? <ErrorSummary errors={[{ href: "#hearing-consent", text: "Confirm that KNCCI may transcribe this note and use the aggregate" }]} /> : null}
-          <fieldset>
-            <legend>Consent before a note is cut</legend>
-            <div className={error ? "field-error" : undefined}>
-              <p className={error ? "text-clay font-bold" : "sr-only"}>{error ? "Confirm the hearing consent." : ""}</p>
-              <label className="mt-2 flex gap-2" htmlFor="hearing-consent">
-                <input id="hearing-consent" type="checkbox" checked={hearing} onChange={(event) => { setHearing(event.target.checked); setError(false); }} />
-                KNCCI may transcribe this and use the aggregate.
+        <PortalSection title="Record a note" desc="With your consent, the note is received, transcribed, and cut into sections.">
+          <div className="voice-record">
+            <p>The Chamber can then join every bee farmer, split a county by the problem people named, and keep a place problem separate from an industry problem.</p>
+            <Steps steps={["Consent", "Received", "Transcribed", "Cut into sections"]} current={step} />
+            {error ? <ErrorSummary errors={[{ href: "#hearing-consent", text: "Confirm that KNCCI may transcribe this note and use the aggregate" }]} /> : null}
+            <fieldset className="voice-consent">
+              <legend>Consent before a note is cut</legend>
+              <div className={error ? "field-error" : undefined}>
+                <p className={error ? "text-clay font-bold" : "sr-only"}>{error ? "Confirm the hearing consent." : ""}</p>
+                <label className="flex gap-2" htmlFor="hearing-consent">
+                  <input id="hearing-consent" type="checkbox" checked={hearing} onChange={(event) => { setHearing(event.target.checked); setError(false); }} />
+                  KNCCI may transcribe this and use the aggregate.
+                </label>
+              </div>
+              <label className="mt-2 flex gap-2" htmlFor="quote-consent">
+                <input id="quote-consent" type="checkbox" checked={quote} onChange={(event) => setQuote(event.target.checked)} />
+                KNCCI may quote me by name.
               </label>
+            </fieldset>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <button className="btn-pill" onClick={useSample}>Submit note</button>
+              {recording ? <button className="btn-pill btn-pill--ghost" type="button" onClick={() => { withdrawConsent(recording.id); setHearing(false); }}>Withdraw hearing consent</button> : null}
+              {phase !== "idle" ? <span className="text-sm font-semibold">{phase === "cut" ? `Cut into ${sections.length} ${sections.length === 1 ? "section" : "sections"}.` : phase === "transcribed" ? "Transcribed…" : "Received…"}</span> : null}
             </div>
-            <label className="mt-2 flex gap-2" htmlFor="quote-consent">
-              <input id="quote-consent" type="checkbox" checked={quote} onChange={(event) => setQuote(event.target.checked)} />
-              KNCCI may quote me by name.
-            </label>
-          </fieldset>
-          <button className="btn-pill mt-4" onClick={useSample}>Submit note</button>
-          {recording ? <button className="btn-pill btn-pill--ghost mt-4" type="button" style={{ marginLeft: "0.5rem" }} onClick={() => { withdrawConsent(recording.id); setHearing(false); }}>Withdraw hearing consent</button> : null}
-          {phase !== "idle" ? <p className="mt-3 text-sm">{phase === "cut" ? `Cut into ${sections.length} sections` : phase === "transcribed" ? "Transcribed" : "Received"}</p> : null}
-        </div>
+          </div>
+        </PortalSection>
       ) : null}
-      {tab === "transcripts" && revealed ? (
-        <div className="mt-4 space-y-4">
-          {sections.map((section) => (
-            <article key={section.id}>
-              <p className="font-display text-lg">{section.quoteOrig}</p>
-              <p className="text-sm text-muted">{section.quoteEn}</p>
+      {tab === "transcripts" ? (
+        <PortalSection title="My transcripts" desc="What you said, in your words and in English.">
+          {revealed ? sections.map((section) => (
+            <article key={section.id} className="voice-quote">
+              <p className="voice-quote__orig">“{section.quoteOrig}”</p>
+              <p className="voice-quote__en">{section.quoteEn}</p>
             </article>
-          ))}
-        </div>
+          )) : <p className="pad-note">Submit a note on the Record tab to see the transcript here.</p>}
+        </PortalSection>
       ) : null}
       {tab === "sections" ? (
-        <div className="mt-4">
+        <PortalSection title="My sections" desc="How the Chamber cut your note. Each section can be played back.">
           {disagreement ? (
-            <div className="mb-4 border border-amber p-3">
+            <div className="portal-callout">
               <p>Your note says you keep bees. The form says livestock.</p>
-              <button className="mt-2 btn-pill btn-pill--sm" onClick={() => confirmIdentity(member!.id, "bees")}>Use the speech</button>
-              <button className="ml-2 btn-pill btn-pill--ghost btn-pill--sm" onClick={() => confirmIdentity(member!.id, "profile")}>Keep the form</button>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button className="btn-pill btn-pill--sm" onClick={() => confirmIdentity(member!.id, "bees")}>Use the speech</button>
+                <button className="btn-pill btn-pill--ghost btn-pill--sm" onClick={() => confirmIdentity(member!.id, "profile")}>Keep the form</button>
+              </div>
             </div>
           ) : null}
           {revealed ? sections.map((section) => (
-            <article key={section.id} className="border-b border-line py-3">
-              <p className="text-sm text-muted">{section.type}{section.issue ? ` · ${section.issue}` : ""}{section.market ? ` · ${section.market}` : ""}</p>
-              <p>{section.quoteEn}</p>
+            <article key={section.id} className="voice-quote">
+              <p className="meta">{[section.type, section.issue, section.market ? marketName(section.market) : null].filter(Boolean).map((part) => pretty(part!)).join(" · ")}</p>
+              <p className="voice-quote__en">{section.quoteEn}</p>
               <SpanPlayer start={section.start} end={section.end} quote={section.quoteOrig} />
             </article>
-          )) : <p className="text-sm text-muted">Submit a note to see it here.</p>}
-        </div>
+          )) : <p className="pad-note">Submit a note on the Record tab to see its sections here.</p>}
+        </PortalSection>
       ) : null}
       {tab === "briefings" ? (
-        <div className="mt-4">
+        <PortalSection title="Briefings" desc="What the Chamber publishes back to members in your county or sector.">
           {(() => {
             const county = member ? countyOf(member.placeId, state.gazetteer) : "";
             const countyName = state.gazetteer.find((item) => item.id === county)?.name;
@@ -120,17 +126,24 @@ function Voice() {
               );
             }
             return list.map((item) => (
-              <article key={item.id} className="border-b border-line py-3">
+              <article key={item.id} className="voice-quote">
                 <p className="font-bold">{item.title}</p>
-                <p className="text-sm text-muted">{item.at}{item.filter.county ? ` · ${item.filter.county}` : ""}{item.filter.industry ? ` · ${item.filter.industry}` : ""}</p>
+                <p className="meta">
+                  {[item.at, item.filter.county ? state.gazetteer.find((place) => place.id === item.filter.county)?.name ?? item.filter.county : null, item.filter.industry ? pretty(item.filter.industry) : null].filter(Boolean).join(" · ")}
+                </p>
                 {item.lines.map((line) => <p key={line} className="text-sm">{line}</p>)}
               </article>
             ));
           })()}
-        </div>
+        </PortalSection>
       ) : null}
-    </div>
+    </>
   );
+}
+
+function pretty(value: string) {
+  const text = value.replaceAll("_", " ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 export default function VoicePage() {

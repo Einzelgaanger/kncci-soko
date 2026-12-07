@@ -4,6 +4,7 @@ import { useState } from "react";
 import { contactOpen, partyLabel } from "@/lib/access";
 import { Steps } from "@/components/civic";
 import { EmptyShell, NextActor, PageHeader, PortalSection, StatCard } from "@/components/portal";
+import { StatusChip } from "@/components/chrome";
 import { useSoko } from "@/lib/store";
 import type { IntroRequest } from "@/lib/types";
 
@@ -36,7 +37,7 @@ export default function MemberIntroductions() {
           <EmptyShell
             structure={<Steps steps={FLOW} current={0} />}
             next={<>Keep the public file current on <NextActor href="/member/offerings">Offerings</NextActor>.</>}
-            context={`${state.introRequests.length} requests on the Chamber floor`}
+            context={`${state.introRequests.length} ${state.introRequests.length === 1 ? "request" : "requests"} on the Chamber floor`}
           />
         ) : null}
         {mine.map((intro) => {
@@ -49,14 +50,22 @@ export default function MemberIntroductions() {
           const requirement = state.requirements.find((item) => item.id === intro.requirementId);
           const shown = intro.status === "requested" || intro.status === "reviewing" ? "The Chamber is still reviewing this request." : (intro.messageToMember || "The Chamber has not written a message yet.");
           return (
-            <article key={intro.id} className="evidence">
-              <p className="font-bold">{peer ? (peerOpen ? peer.name : "Another Chamber member") : open && party ? `${party.name}, ${party.org}` : party ? partyLabel(party, requirement?.productFamily) : "A counterparty"}</p>
+            <article key={intro.id} className="intro-card">
+              <div className="intro-card__head">
+                <div>
+                  <h3>{peer ? (peerOpen ? peer.name : "Another Chamber member") : open && party ? `${party.name}, ${party.org}` : party ? partyLabel(party, requirement?.productFamily) : "A counterparty"}</h3>
+                  <p className="meta">
+                    <span className="capitalize">{intro.purpose.replaceAll("_", " ")}</span> request
+                    {requirement ? ` · ${requirement.monthlyVolume.toLocaleString("en-GB")} ${requirement.unit} ${requirement.productFamily} a month` : ""}
+                  </p>
+                </div>
+                <StatusChip status={intro.status} />
+              </div>
               <Steps steps={FLOW} current={stepFor(intro.status)} />
-              <p className="meta">{intro.status.replaceAll("_", " ")} · {intro.purpose}{requirement ? ` · ${requirement.monthlyVolume.toLocaleString("en-GB")} ${requirement.unit} ${requirement.productFamily}` : ""}</p>
-              <p>{shown}</p>
-              <p>{declined ? "You declined." : accepted ? "You have accepted. The Chamber completes the introduction." : "You have not accepted."} {open && party?.contact ? ` Contact: ${party.contact}` : " Their contact stays closed."}</p>
+              <p className="intro-card__message">{shown}</p>
+              <p className="intro-card__note">{declined ? "You declined." : accepted ? "You have accepted. The Chamber completes the introduction." : intro.status === "awaiting_member" ? "The Chamber is waiting for your answer." : "Nothing to do yet. The Chamber asks you once it has reviewed."} {open && party?.contact ? ` Contact: ${party.contact}` : " Their contact stays closed until the introduction is made."}</p>
               {intro.status === "awaiting_member" && !accepted && !declined ? (
-                <div className="mt-2 flex flex-wrap items-center gap-2">
+                <div className="intro-card__actions">
                   <button className="btn-pill btn-pill--sm" onClick={() => acceptIntro(intro.id)}>Accept the introduction</button>
                   <select className="find" value={reason} onChange={(event) => setReason(event.target.value as typeof reason)} aria-label="Reason for declining">
                     <option value="timing">Timing</option>
@@ -69,7 +78,7 @@ export default function MemberIntroductions() {
                 </div>
               ) : null}
               {open ? (
-                <div className="mt-2 flex flex-wrap gap-2">
+                <div className="intro-card__actions">
                   <button className="btn-pill btn-pill--ghost btn-pill--sm" type="button" onClick={() => reportOutcome(intro.id, "talking")}>Still talking</button>
                   <button className="btn-pill btn-pill--ghost btn-pill--sm" type="button" onClick={() => reportOutcome(intro.id, "trade_started")}>Trade started</button>
                   <button className="btn-pill btn-pill--ghost btn-pill--sm" type="button" onClick={() => reportOutcome(intro.id, "not_going_ahead")}>Not going ahead</button>

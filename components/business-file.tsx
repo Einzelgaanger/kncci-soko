@@ -5,7 +5,7 @@ import { CountyPanel, PortalSection, ScoreParts } from "@/components/portal";
 import { contactOpen, eventPhase, partyLabel, projectState } from "@/lib/access";
 import { countyOf } from "@/lib/hearing";
 import { gated, scoreBusiness } from "@/lib/match";
-import { monthlyKg, placePath, verifiedDocs } from "@/lib/read";
+import { MONTH_NAMES, displayEventName, marketName, monthlyKg, placePath, verifiedDocs } from "@/lib/read";
 import { countyRisk, logisticsFlags } from "@/lib/risk";
 import { useSoko } from "@/lib/store";
 import type { Counterparty, Requirement } from "@/lib/types";
@@ -110,14 +110,14 @@ export function BusinessFilePreview({
       <PortalSection title="Offer" desc="What buyers read on the public file.">
         <div className="table-wrap">
           <table className="obj-table">
-            <thead><tr><th>Product</th><th>kg / month</th><th>Minimum</th><th>Season</th></tr></thead>
+            <thead><tr><th>Product</th><th>Per month</th><th>Minimum order</th><th>Season</th></tr></thead>
             <tbody>
               {member.products.map((product) => (
                 <tr key={product.id}>
                   <td>{product.name}</td>
-                  <td className="num">{product.monthlyVolume?.toLocaleString("en-GB") ?? "—"} {product.unit}</td>
-                  <td className="num">{product.minQty ?? "—"}</td>
-                  <td className="mono">{product.seasonMonths.join(", ") || "—"}</td>
+                  <td className="num">{product.monthlyVolume != null ? `${product.monthlyVolume.toLocaleString("en-GB")} ${product.unit}` : "—"}</td>
+                  <td className="num">{product.minQty != null ? `${product.minQty.toLocaleString("en-GB")} ${product.unit}` : "—"}</td>
+                  <td>{product.seasonMonths.length === 12 ? "All year" : product.seasonMonths.map((month) => MONTH_NAMES[month - 1]).join(", ") || "—"}</td>
                 </tr>
               ))}
             </tbody>
@@ -126,14 +126,13 @@ export function BusinessFilePreview({
       </PortalSection>
 
       <PortalSection title="Documents" desc="Status only on the marketplace. Files stay with the Chamber.">
-        <ul className="mt-1 space-y-2">
-          {member.documents.map((document) => (
-            <li key={document.type} className="flex flex-wrap justify-between gap-2 border-b border-line py-2 text-sm">
-              <span>{document.type}{document.expiry ? ` · expires ${document.expiry}` : ""}</span>
-              <StatusChip status={document.status} />
-            </li>
-          ))}
-        </ul>
+        {member.documents.map((document) => (
+          <div key={document.type} className="desk-row">
+            <span>{document.type}{document.expiry ? <span className="text-sm text-muted"> · expires {document.expiry}</span> : null}</span>
+            <StatusChip status={document.status} />
+          </div>
+        ))}
+        {member.documents.length === 0 ? <p className="pad-note">No documents on file.</p> : null}
       </PortalSection>
 
       <PortalSection title="Place">
@@ -149,28 +148,22 @@ export function BusinessFilePreview({
           }
         />
         {mode !== "public" ? (
-          <p className="mt-2 text-sm text-muted">Markets on file: {member.targetMarkets.join(", ") || "—"}</p>
+          <p className="text-sm text-muted">Markets on file: {member.targetMarkets.map(marketName).join(", ") || "—"}</p>
         ) : null}
       </PortalSection>
 
       <PortalSection title="Events" desc="Past engagements do not print hall detail on the public file.">
-        <ul className="directory max-w-2xl">
-          {stands.map((stand) => {
-            const event = state.events.find((item) => item.id === stand.eventId);
-            const past = event && eventPhase(event.dates) === "past";
-            return (
-              <li key={stand.eventId} className="directory-row">
-                <span className="directory-main">
-                  <span className="biz-name">{event?.name ?? stand.eventId}</span>
-                  <span className="mt-0.5 block text-sm text-muted">
-                    {past ? "A past engagement" : `Hall ${stand.hall}${stand.stand ? ` · booth ${stand.stand}` : ""}`}
-                  </span>
-                </span>
-              </li>
-            );
-          })}
-          {stands.length === 0 ? <li className="text-sm text-muted">No stand on file.</li> : null}
-        </ul>
+        {stands.map((stand) => {
+          const event = state.events.find((item) => item.id === stand.eventId);
+          const past = event && eventPhase(event.dates) === "past";
+          return (
+            <div key={stand.eventId} className="desk-row">
+              <span>{event ? displayEventName(event.name) : stand.eventId}</span>
+              <span className="text-sm text-muted">{past ? "Past engagement" : `Hall ${stand.hall}${stand.stand ? ` · booth ${stand.stand}` : ""}`}</span>
+            </div>
+          );
+        })}
+        {stands.length === 0 ? <p className="pad-note">No stand on file.</p> : null}
       </PortalSection>
 
       {mode === "buyer" || mode === "after" ? (
@@ -178,38 +171,32 @@ export function BusinessFilePreview({
           title="Fit"
           desc={
             topAsk && party
-              ? `${partyLabel(party, topAsk.productFamily)} · ${topAsk.monthlyVolume.toLocaleString("en-GB")} ${topAsk.unit}`
+              ? `${partyLabel(party, topAsk.productFamily)} · ${topAsk.monthlyVolume.toLocaleString("en-GB")} ${topAsk.unit} a month`
               : "No live ask in your family. This is what a buyer sees without a requirement."
           }
         >
           {fit && topAsk && fit.score > 0 ? (
-            <>
-              <p className="text-2xl font-bold tabular-nums">{fit.score}</p>
+            <div>
               <ScoreParts parts={fit.parts} score={fit.score} />
-              <ul className="mt-2 list-disc pl-5 text-sm">{fit.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
+              <ul className="demand-fit__reasons">{fit.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
               {gated(self) ? (
-                <p className="mt-3 bg-[#fff8e0] px-2 py-2 text-sm text-[#8a6a00]">Export introduction closed on this file.</p>
+                <p className="mt-3 rounded bg-[#fff8e0] px-2 py-2 text-sm text-[#8a6a00]">Export introduction closed on this file.</p>
               ) : null}
-            </>
+            </div>
           ) : (
             <p className="text-sm text-muted">Different product family or no scored ask.</p>
           )}
           {mode === "buyer" ? (
-            <ul className="mt-3 space-y-1 text-sm text-muted">
-              <li>Phone and email: opens after the Chamber introduces you</li>
-              <li>Voice: never shown to buyers</li>
-            </ul>
+            <p className="pad-note border-t border-line">Phone and email open after the Chamber introduces you. Voice is never shown to buyers.</p>
           ) : null}
           {mode === "after" ? (
-            <ul className="mt-3 space-y-1 text-sm">
-              <li>What stays private: voice, consent, your other introductions</li>
-            </ul>
+            <p className="pad-note border-t border-line">What stays private: voice, consent, and your other introductions.</p>
           ) : null}
         </PortalSection>
       ) : null}
 
       {mode === "public" ? (
-        <p className="mt-3 text-sm text-muted">Hidden from the public: contact · voice · score · buyer names</p>
+        <p className="mt-3 text-sm text-muted">Hidden from the public: contact, voice, score and buyer names.</p>
       ) : null}
     </div>
   );

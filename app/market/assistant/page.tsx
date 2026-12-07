@@ -4,10 +4,10 @@ import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Tabs } from "@/components/chrome";
-import { NextActor, StatCard } from "@/components/portal";
+import { NextActor, PageHeader, PortalSection, ScoreParts, StatCard } from "@/components/portal";
 import { thesisFit } from "@/lib/invest";
-import { familyMatches } from "@/lib/match";
-import { monthlyVolume, rankFor, coverage } from "@/lib/match";
+import { coverage, familyMatches, monthlyVolume, rankFor } from "@/lib/match";
+import { marketName } from "@/lib/read";
 import { useSoko } from "@/lib/store";
 import type { Requirement } from "@/lib/types";
 
@@ -81,11 +81,9 @@ function Assistant() {
       ? seekers.filter((member) => !expertise.length || expertise.some((tag) => member.documents.some((document) => document.type.toLowerCase().includes(tag.toLowerCase())) || familyMatches(member, tag))).length
       : seekers.length;
     return (
-      <div>
-        <p className="kicker">Assistant</p>
-        <h1 className="mt-2">Your desk works from other tools</h1>
-        <p className="mt-2 max-w-xl text-sm text-muted">The assistant reads buying requirements. Your introductions still go through the Chamber.</p>
-        <div className="portal-metrics mt-4">
+      <>
+        <PageHeader title="Assistant" subtitle="The assistant reads buying requirements. Your desk works from the tools below, and introductions still go through the Chamber." />
+        <div className="portal-metrics">
           {party.type === "investor" ? (
             <StatCard label="Investment openings" value={thesisMatches} context={`${openings.length} raising on the floor`} tone="gold" href="/market/discover?tab=investment" />
           ) : (
@@ -93,119 +91,148 @@ function Assistant() {
           )}
           <StatCard label="Published floor" value={state.members.filter((member) => member.published && !member.held).length} href="/market/discover" />
         </div>
-        <p className="mt-4 text-sm">
+        <p className="text-sm">
           {party.type === "investor" ? (
             <NextActor href="/market/discover?tab=investment">Open investment openings</NextActor>
           ) : (
             <NextActor href="/market/mentorship">Open mentorship</NextActor>
           )}
         </p>
-      </div>
+      </>
     );
   }
 
   if (!requirement) {
     return (
-      <div>
-        <p className="kicker">Assistant</p>
-        <h1 className="mt-2">Ask for a shortlist</h1>
-        <p className="pad-note">This desk has no active requirement yet. Save one from Requirements, then the shortlist can be counted.</p>
-      </div>
+      <>
+        <PageHeader title="Assistant" subtitle="Describe what you need in a sentence and the assistant builds a shortlist from the published floor." />
+        <PortalSection title="No requirement yet">
+          <p className="pad-note">This desk has no active requirement yet. Save one from <NextActor href="/market/requirements">Requirements</NextActor>, then the shortlist can be counted.</p>
+        </PortalSection>
+      </>
     );
   }
 
+  const shortlisted = picked.map((id) => ranked.find((row) => row.member.id === id)?.member.name).filter(Boolean);
+
   return (
-    <div>
-      <p className="kicker">Assistant</p>
-      <h1 className="mt-2">Ask for a shortlist</h1>
-      <label className="mt-4 block text-sm">Requirement
-        <select className="find ml-2" value={requirement.id} onChange={(event) => setReqId(event.target.value)}>
-          {mine.map((item) => <option key={item.id} value={item.id}>{item.productFamily} · {item.monthlyVolume.toLocaleString("en-GB")} {item.unit}</option>)}
+    <>
+      <PageHeader title="Assistant" subtitle="Describe what you need in a sentence. The assistant reads the published floor and builds a shortlist. Introductions go through the Chamber." />
+      <div className="discover-toolbar">
+        <label className="text-sm font-semibold" htmlFor="requirement-pick">Requirement</label>
+        <select id="requirement-pick" className="find w-auto" value={requirement.id} onChange={(event) => setReqId(event.target.value)}>
+          {mine.map((item) => <option key={item.id} value={item.id}>{pretty(item.productFamily)} · {item.monthlyVolume.toLocaleString("en-GB")} {item.unit} a month</option>)}
         </select>
-      </label>
+      </div>
       <Tabs current={tab} tabs={[{ id: "ask", label: "Ask" }, { id: "shortlist", label: "Shortlist" }, { id: "coverage", label: "Coverage" }, { id: "compare", label: "Compare" }]} />
       {tab === "ask" ? (
-        <form className="mt-6 max-w-2xl" onSubmit={(event) => { event.preventDefault(); saveRequirement(requirement.id, { text, productFamily: requirement.productFamily, monthlyVolume: requirement.monthlyVolume, unit: requirement.unit, certificates: requirement.certificates, market: requirement.market }); log("search", { text, requirementId: requirement.id }); }}>
-          <label className="kicker" htmlFor="ask">Requirement, in a sentence</label>
-          <textarea id="ask" className="mt-2 w-full p-4 text-lg" rows={4} value={text} onChange={(event) => setText(event.target.value)} />
-          <button className="btn-pill mt-3">Save this requirement</button>
-        </form>
+        <PortalSection title="Your requirement, in a sentence" desc="The assistant reads the product, volume, certificates and market from what you write.">
+          <form onSubmit={(event) => { event.preventDefault(); saveRequirement(requirement.id, { text, productFamily: requirement.productFamily, monthlyVolume: requirement.monthlyVolume, unit: requirement.unit, certificates: requirement.certificates, market: requirement.market }); log("search", { text, requirementId: requirement.id }); }}>
+            <textarea id="ask" aria-label="Requirement, in a sentence" className="intro-card__textarea text-base" rows={3} value={text} onChange={(event) => setText(event.target.value)} />
+            <div className="prop-grid wide px-0">
+              <div className="prop"><span>Product</span><strong>{pretty(requirement.productFamily)}</strong></div>
+              <div className="prop"><span>Volume</span><strong>{requirement.monthlyVolume.toLocaleString("en-GB")} {requirement.unit} a month</strong></div>
+              <div className="prop"><span>Certificates</span><strong>{requirement.certificates.join(", ") || "None named"}</strong></div>
+              <div className="prop"><span>Market</span><strong>{marketName(requirement.market)}</strong></div>
+            </div>
+            <button className="btn-pill">Save this requirement</button>
+          </form>
+        </PortalSection>
       ) : null}
       {tab === "shortlist" ? (
-        <ol className="mt-4 max-w-3xl">
+        <PortalSection title="The top three" desc="Ranked by the same score the Chamber uses. Shortlist the ones you want to meet.">
           {ranked.slice(0, 3).map((row, index) => (
-            <li key={row.member.id} className="grid gap-3 border-b border-line py-5 sm:grid-cols-[4.5rem_1fr]">
-              <p className="figure">{row.score}</p>
-              <div>
-                <p className="font-display text-2xl">{index + 1}. {row.member.name}</p>
-                <ul className="mt-2 space-y-1 text-sm text-muted">{row.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
-                <div className="mt-3 flex flex-wrap items-center gap-4">
-                  {row.gated && purposeFor(party?.type) === "buy" ? <p className="chip chip-clay">Not open for export introduction yet.</p> : (
-                    <button className="text-sm font-bold text-lake underline" onClick={() => { toggleShortlist(requirement.id, row.member.id); log("shortlist_add", { memberId: row.member.id, requirementId: requirement.id }); }}>{picked.includes(row.member.id) ? "On the shortlist" : "Shortlist"}</button>
+            <article key={row.member.id} className="intro-card">
+              <div className="intro-card__head">
+                <div>
+                  <h3>{index + 1}. {row.member.name}</h3>
+                  <div className="mt-1"><ScoreParts parts={row.parts} score={row.score} /></div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {row.gated && purposeFor(party?.type) === "buy" ? <span className="chip chip-clay">Not open for export introduction yet</span> : (
+                    <button
+                      className={`btn-pill btn-pill--sm${picked.includes(row.member.id) ? "" : " btn-pill--ghost"}`}
+                      aria-pressed={picked.includes(row.member.id)}
+                      onClick={() => { toggleShortlist(requirement.id, row.member.id); log("shortlist_add", { memberId: row.member.id, requirementId: requirement.id }); }}
+                    >
+                      {picked.includes(row.member.id) ? "✓ On the shortlist" : "Add to shortlist"}
+                    </button>
                   )}
-                  <Link className="text-sm font-bold text-lake underline" href={`/market/business/${row.member.id}?req=${requirement.id}`}>Open the file</Link>
+                  <Link className="btn-pill btn-pill--ghost btn-pill--sm" href={`/market/business/${row.member.id}?req=${requirement.id}`}>Open the file</Link>
                 </div>
               </div>
-            </li>
+              <ul className="demand-fit__reasons">{row.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
+            </article>
           ))}
-        </ol>
+        </PortalSection>
       ) : null}
       {tab === "coverage" && cover ? (
-        <div className="mt-6 max-w-2xl">
-          <div className="stat-row">
-            <div className="stat"><p className="kicker">Strict, every certificate</p><p className="figure mt-3">{cover.strict.pct}%</p><p className="mt-2 text-sm">{cover.strict.total.toLocaleString("en-GB")} {requirement.unit}</p></div>
-            <div className="stat"><p className="kicker">Relaxed, volume first</p><p className="figure mt-3">{cover.relaxed.pct}%</p><p className="mt-2 text-sm">{cover.relaxed.total.toLocaleString("en-GB")} {requirement.unit}</p></div>
+        <PortalSection title="Can the floor cover this ask?" desc="Published monthly volume against what you asked for.">
+          <div className="portal-metrics">
+            <StatCard label="Strict, every certificate" value={`${cover.strict.pct}%`} detail={`${cover.strict.total.toLocaleString("en-GB")} ${requirement.unit} a month`} />
+            <StatCard label="Relaxed, volume first" value={`${cover.relaxed.pct}%`} detail={`${cover.relaxed.total.toLocaleString("en-GB")} ${requirement.unit} a month`} tone="gold" />
           </div>
-          <p className="mt-5 max-w-xl font-display text-xl leading-snug">{cover.sentence}</p>
-          <button className="mt-4 text-sm font-bold text-lake underline" onClick={() => log("coverage_viewed", { requirementId: requirement.id })}>Record that this coverage was read</button>
-        </div>
+          <p className="portal-callout">{cover.sentence}</p>
+          <button className="btn-pill btn-pill--ghost btn-pill--sm" onClick={() => log("coverage_viewed", { requirementId: requirement.id })}>Record that this coverage was read</button>
+        </PortalSection>
       ) : null}
       {tab === "compare" ? (
-        picked.length < 2 ? <p className="mt-4 text-sm">Shortlist two businesses first.</p> : (
-          <div className="table-wrap mt-4">
-            <table className="obj-table">
-              <thead><tr><th>Business</th><th>Score</th><th>kg</th><th>Stage</th><th>Gate</th><th>Certificates named on the ask</th></tr></thead>
-              <tbody>
-                {picked.map((id) => {
-                  const row = ranked.find((item) => item.member.id === id);
-                  if (!row) return null;
-                  return (
-                    <tr key={id}>
-                      <td>{row.member.name}</td>
-                      <td className="num">{row.score}</td>
-                      <td className="num">{monthlyVolume(row.member, { family: requirement.productFamily, unit: requirement.unit }).toLocaleString("en-GB")}</td>
-                      <td className="num">{row.stage}</td>
-                      <td>{row.gated ? "Closed" : "Open"}</td>
-                      <td>{requirement.certificates.map((name) => {
-                        const document = row.member.documents.find((item) => item.type.toLowerCase() === name.toLowerCase());
-                        return `${name} ${document?.status.replaceAll("_", " ") ?? "not on file"}`;
-                      }).join(" · ")}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )
+        <PortalSection title="Compare the shortlist" desc="Side by side on the things your ask names.">
+          {picked.length < 2 ? <p className="pad-note">Shortlist two businesses first, on the Shortlist tab.</p> : (
+            <div className="table-wrap">
+              <table className="obj-table">
+                <thead><tr><th>Business</th><th className="num">Score</th><th className="num">{requirement.unit} / month</th><th className="num">Stage</th><th>Export gate</th><th>Certificates named on the ask</th></tr></thead>
+                <tbody>
+                  {picked.map((id) => {
+                    const row = ranked.find((item) => item.member.id === id);
+                    if (!row) return null;
+                    return (
+                      <tr key={id}>
+                        <td>{row.member.name}</td>
+                        <td className="num">{row.score}</td>
+                        <td className="num">{monthlyVolume(row.member, { family: requirement.productFamily, unit: requirement.unit }).toLocaleString("en-GB")}</td>
+                        <td className="num">{row.stage}</td>
+                        <td>{row.gated ? "Closed" : "Open"}</td>
+                        <td>{requirement.certificates.map((name) => {
+                          const document = row.member.documents.find((item) => item.type.toLowerCase() === name.toLowerCase());
+                          return `${name}: ${document?.status.replaceAll("_", " ") ?? "not on file"}`;
+                        }).join(", ")}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PortalSection>
       ) : null}
       {picked.length && user?.counterpartyId ? (
-        <button className="btn-pill mt-6" onClick={() => setSheet(true)}>
-          Request an introduction through the Kenya National Chamber of Commerce and Industry
-        </button>
-      ) : null}
-      {sent ? <p className="mt-3 text-sm">{sent}</p> : null}
-      {sheet ? (
-        <div className="portal-callout mt-4">
-          <p>The Chamber will see this request. The member will not see your name until the introduction is made. Send one request.</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <button className="btn-pill btn-pill--sm" onClick={() => send("one")}>The highest-scoring business only</button>
-            {picked.length > 1 ? <button className="btn-pill btn-pill--ghost btn-pill--sm" onClick={() => send("all")}>These {picked.length} together</button> : null}
-            <button className="btn-pill btn-pill--ghost btn-pill--sm" onClick={() => setSheet(false)}>Cancel</button>
-          </div>
+        <div className="portal-callout assistant-send">
+          <p>
+            <strong>{shortlisted.length} on your shortlist:</strong> {shortlisted.join(", ")}.
+          </p>
+          {sheet ? (
+            <>
+              <p className="mt-2 text-sm">The Chamber will see this request. The member will not see your name until the introduction is made. Send one request.</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button className="btn-pill btn-pill--sm" onClick={() => send("one")}>The highest-scoring business only</button>
+                {picked.length > 1 ? <button className="btn-pill btn-pill--ghost btn-pill--sm" onClick={() => send("all")}>These {picked.length} together</button> : null}
+                <button className="btn-pill btn-pill--ghost btn-pill--sm" onClick={() => setSheet(false)}>Cancel</button>
+              </div>
+            </>
+          ) : (
+            <button className="btn-pill mt-3" onClick={() => setSheet(true)}>Request an introduction through the Chamber</button>
+          )}
         </div>
       ) : null}
-    </div>
+      {sent ? <p className="text-sm font-semibold">{sent}</p> : null}
+    </>
   );
+}
+
+function pretty(value: string) {
+  const text = value.replaceAll("_", " ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 export default function AssistantPage() {

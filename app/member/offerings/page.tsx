@@ -1,7 +1,7 @@
 "use client";
 
 import { PageHeader, PortalSection, ShareBar, StatCard } from "@/components/portal";
-import { monthlyKg } from "@/lib/read";
+import { MONTH_NAMES, monthlyKg } from "@/lib/read";
 import { useSoko } from "@/lib/store";
 
 export default function OfferingsPage() {
@@ -21,35 +21,57 @@ export default function OfferingsPage() {
         <StatCard label="Products" value={member.products.length} />
       </div>
       <PortalSection title="Your share of published supply" desc="National volume in your sector, compared with your file.">
-        <ShareBar label={`${member.sector} · your kg`} pct={share} detail={`${mine.toLocaleString("en-GB")} kg of ${sectorKg.toLocaleString("en-GB")} kg published nationally`} />
+        <ShareBar label={`${member.sector[0].toUpperCase()}${member.sector.slice(1)}`} pct={share} detail={`${mine.toLocaleString("en-GB")} kg of ${sectorKg.toLocaleString("en-GB")} kg published nationally`} />
       </PortalSection>
-      <PortalSection title="What is on the public file" desc="Season months are the months numbered on the product. Minimum is the smallest lot the file will move.">
-        <div className="table-wrap">
-          <table className="obj-table">
-            <thead><tr><th>Product</th><th>kg / month</th><th>Share of you</th><th>Minimum</th><th>Season</th></tr></thead>
-            <tbody>
-              {member.products.map((product) => {
-                const kg = product.monthlyVolume ?? 0;
-                return (
-                  <tr key={product.id}>
-                    <td><input className="find" aria-label="Product name" value={product.name} onChange={(event) => updateProducts(member.id, member.products.map((item) => item.id === product.id ? { ...item, name: event.target.value } : item))} /></td>
-                    <td className="num"><input className="find" aria-label="Monthly volume" type="number" value={product.monthlyVolume ?? 0} onChange={(event) => updateProducts(member.id, member.products.map((item) => item.id === product.id ? { ...item, monthlyVolume: Number(event.target.value) } : item))} /></td>
-                    <td className="num">{mine ? Math.round((kg / mine) * 100) : 0}%</td>
-                    <td className="num"><input className="find" aria-label="Minimum" type="number" value={product.minQty ?? 0} onChange={(event) => updateProducts(member.id, member.products.map((item) => item.id === product.id ? { ...item, minQty: Number(event.target.value) } : item))} /></td>
-                    <td>
-                      <span className="flex flex-wrap gap-1">
-                        {Array.from({ length: 12 }, (_, month) => month + 1).map((month) => {
-                          const on = product.seasonMonths.includes(month);
-                          return <button key={month} type="button" className="chip" style={on ? { background: "#D3F36B" } : undefined} aria-pressed={on} onClick={() => updateProducts(member.id, member.products.map((item) => item.id === product.id ? { ...item, seasonMonths: on ? item.seasonMonths.filter((value) => value !== month) : [...item.seasonMonths, month].sort((a, b) => a - b) } : item))}>{month}</button>;
-                        })}
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+      <PortalSection title="What is on the public file" desc="Edits save as you type. Minimum is the smallest lot the file will move. Tap a month to mark the season.">
+        {member.products.map((product) => {
+          const kg = product.monthlyVolume ?? 0;
+          const update = (patch: Partial<typeof product>) => updateProducts(member.id, member.products.map((item) => item.id === product.id ? { ...item, ...patch } : item));
+          return (
+            <div key={product.id} className="offer-card">
+              <div className="offer-card__fields">
+                <label>
+                  <span>Product</span>
+                  <input className="find" value={product.name} onChange={(event) => update({ name: event.target.value })} />
+                </label>
+                <label>
+                  <span>{product.unit} per month</span>
+                  <input className="find" type="number" min={0} value={kg} onChange={(event) => update({ monthlyVolume: Number(event.target.value) })} />
+                </label>
+                <label>
+                  <span>Minimum order ({product.unit})</span>
+                  <input className="find" type="number" min={0} value={product.minQty ?? 0} onChange={(event) => update({ minQty: Number(event.target.value) })} />
+                </label>
+                {member.products.length > 1 ? (
+                  <div>
+                    <span>Share of your volume</span>
+                    <strong>{mine ? Math.round((kg / mine) * 100) : 0}%</strong>
+                  </div>
+                ) : null}
+              </div>
+              <div className="offer-card__season" role="group" aria-label={`Season for ${product.name}`}>
+                <span>Season</span>
+                <div>
+                  {MONTH_NAMES.map((name, index) => {
+                    const month = index + 1;
+                    const on = product.seasonMonths.includes(month);
+                    return (
+                      <button
+                        key={name}
+                        type="button"
+                        className="month-toggle"
+                        aria-pressed={on}
+                        onClick={() => update({ seasonMonths: on ? product.seasonMonths.filter((value) => value !== month) : [...product.seasonMonths, month].sort((a, b) => a - b) })}
+                      >
+                        {name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          );
+        })}
       </PortalSection>
     </>
   );

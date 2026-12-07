@@ -8,6 +8,7 @@ import { EmptyShell, NextActor, PageHeader, PortalSection, ScoreParts, StatCard 
 import { volumeChecks } from "@/lib/checks";
 import { countyOf } from "@/lib/hearing";
 import { familyMatches, readyForAsk, scoreBusiness } from "@/lib/match";
+import { marketName } from "@/lib/read";
 import { useSoko } from "@/lib/store";
 
 export default function MemberHome() {
@@ -39,7 +40,7 @@ export default function MemberHome() {
         return (
           <div key={intro.id} className="portal-callout">
             <strong>Waiting on you. </strong>
-            <span>{party ? partyLabel(party, requirement?.productFamily) : "The Chamber"} · {intro.purpose}{requirement ? ` · ${requirement.monthlyVolume.toLocaleString("en-GB")} ${requirement.unit}` : ""}</span>
+            <span>{party ? partyLabel(party, requirement?.productFamily) : "The Chamber"} · {intro.purpose.replaceAll("_", " ")} request{requirement ? ` · ${requirement.monthlyVolume.toLocaleString("en-GB")} ${requirement.unit}` : ""}</span>
             <p>{intro.messageToMember || "The Chamber has not written a message yet."}</p>
             <p className="text-sm">If you accept and the Chamber completes the introduction, they will see your phone and email, and you will see theirs.</p>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -83,11 +84,13 @@ export default function MemberHome() {
           </div>
           <div className="desk-row">
             <span>Published in this sector</span>
-            <strong>{sameSector.length} · {sectorVolume.toLocaleString("en-GB")} kg</strong>
+            <strong>
+              {sameSector.length} {sameSector.length === 1 ? "business" : "businesses"} · {sectorVolume.toLocaleString("en-GB")} kg
+            </strong>
           </div>
           <div className="desk-row">
             <span>Markets named on the file</span>
-            <strong>{member?.targetMarkets.join(", ") || "None yet"}</strong>
+            <strong>{member?.targetMarkets.map(marketName).join(", ") || "None yet"}</strong>
           </div>
           {(member?.documents ?? []).map((document) => (
             <div key={document.type} className="desk-row">
@@ -111,9 +114,9 @@ export default function MemberHome() {
                 <div key={item.id} className="desk-row">
                   <span>
                     <strong>{item.monthlyVolume.toLocaleString("en-GB")} {item.unit}</strong>
-                    <span className="stat-detail">{item.certificates.join(", ") || "No certificate named"} · {item.market}</span>
+                    <span className="stat-detail">{item.certificates.join(", ") || "No certificate named"} · {marketName(item.market)}</span>
                     {fit ? <ScoreParts parts={fit.parts} score={fit.score} /> : null}
-                    {ready ? <span className="stat-detail">{ready.ready ? "Ready for this ask." : `Not yet. ${ready.rules.filter((rule) => !rule.met).map((rule) => rule.label).join(", ")}.`}</span> : null}
+                    {ready ? <span className="stat-detail">{ready.ready ? "Ready for this ask." : `Not ready yet: ${ready.rules.filter((rule) => !rule.met).map((rule) => rule.label).join(", ")}.`}</span> : null}
                   </span>
                 </div>
               );
@@ -128,7 +131,7 @@ export default function MemberHome() {
               />
             ) : intros.map((item) => (
               <Link key={item.id} href="/member/introductions" className="desk-row">
-                <span>{item.purpose}</span>
+                <span className="first-letter:uppercase">{item.purpose.replaceAll("_", " ")} request</span>
                 <StatusChip status={item.status} />
               </Link>
             ))}

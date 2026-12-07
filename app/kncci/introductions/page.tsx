@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { StatusChip } from "@/components/chrome";
 import { MemberEvidence } from "@/components/evidence";
 import { AgingBars } from "@/components/viz/aging-bars";
 import {
@@ -29,6 +30,17 @@ const QUEUES = [
   { id: "overdue", label: "Active pipeline" },
 ] as const;
 
+function pretty(value: string) {
+  const text = value.replaceAll("_", " ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function formatWhen(iso: string) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return date.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
 export default function KncciIntroductions() {
   const { state, user, advanceIntro, holdIntro, resumeIntro, noteIntro, setMessageToMember, closeIntro } = useSoko();
   const [queue, setQueue] = useState<(typeof QUEUES)[number]["id"]>("");
@@ -51,7 +63,7 @@ export default function KncciIntroductions() {
   const activeReqs = state.requirements.filter((item) => item.status === "active").length;
   const funnelSegments = PIPE.map((status) => ({
     id: status,
-    label: status.replaceAll("_", " "),
+    label: pretty(status),
     count: stats.byStatus[status].count,
     medianDays: stats.byStatus[status].medianDays,
     overdue: stats.byStatus[status].overdue,
@@ -75,7 +87,7 @@ export default function KncciIntroductions() {
         <Funnel segments={funnelSegments} />
         <div className="mt-4 grid gap-3 lg:grid-cols-3">
           {(["requested", "reviewing", "awaiting_member"] as const).map((status) => (
-            <AgingBars key={status} label={status.replaceAll("_", " ")} status={status} intros={countyVisible} />
+            <AgingBars key={status} label={pretty(status)} status={status} intros={countyVisible} />
           ))}
         </div>
         <p className="mt-3 text-sm text-muted">
@@ -96,6 +108,7 @@ export default function KncciIntroductions() {
             </button>
           ))}
         </div>
+        {note ? <p className="portal-callout" role="status">{note}</p> : null}
         {heldElsewhere ? (
           <p className="pad-note">
             {heldElsewhere} {heldElsewhere === 1 ? "introduction is" : "introductions are"} held by the secretariat because they name another county.
@@ -121,93 +134,112 @@ export default function KncciIntroductions() {
           const requirement = state.requirements.find((item) => item.id === intro.requirementId);
           const gate = advanceGate(intro, "awaiting_member", members);
           return (
-            <article key={intro.id} className="evidence">
-              <p className="meta">
-                {intro.id} · {intro.status.replaceAll("_", " ")} · {intro.purpose} · {introSource(intro)}
-              </p>
-              <WaitingOn label={waitingOn(intro).label} mine={waitingOn(intro).owner === "chamber"} />
-              <p>
-                <strong>{party?.org ?? intro.counterpartyId}</strong> → {members.map((member) => member.name).join(", ")}
-              </p>
-              <p>{intro.message}</p>
-              <label className="mt-2 block text-sm">
+            <article key={intro.id} className="intro-card">
+              <header className="intro-card__head">
+                <div>
+                  <h3>
+                    {party?.org ?? intro.counterpartyId} <span aria-hidden>→</span> {members.map((member) => member.name).join(", ")}
+                  </h3>
+                  <p className="meta">
+                    {intro.id} · {pretty(intro.purpose)} · via {pretty(introSource(intro))}
+                  </p>
+                </div>
+                <span className="flex flex-wrap items-center gap-1.5">
+                  <StatusChip status={intro.status} />
+                  <WaitingOn label={waitingOn(intro).label} mine={waitingOn(intro).owner === "chamber"} />
+                </span>
+              </header>
+              <p className="intro-card__message">{intro.message}</p>
+              <label className="mt-3 block text-sm font-semibold">
                 Message the member will read
                 <textarea
-                  className="mt-1 w-full border border-line p-2"
+                  className="intro-card__textarea"
                   rows={2}
                   value={drafts[intro.id] ?? intro.messageToMember ?? intro.message}
                   onChange={(event) => setDrafts((current) => ({ ...current, [intro.id]: event.target.value }))}
                 />
               </label>
-              <button className="btn-pill btn-pill--ghost btn-pill--sm" type="button" onClick={() => setMessageToMember(intro.id, drafts[intro.id] ?? intro.messageToMember ?? intro.message)}>
+              <button className="btn-pill btn-pill--ghost btn-pill--sm mt-2" type="button" onClick={() => setMessageToMember(intro.id, drafts[intro.id] ?? intro.messageToMember ?? intro.message)}>
                 Save the member message
               </button>
-              <div className="prop-grid">
+              <div className="prop-grid intro-card__props">
                 <div className="prop">
                   <span>Accepted</span>
-                  <strong>{members.map((member) => `${member.name}: ${intro.memberAccepted?.[member.id] ? "yes" : "no"}`).join(" · ") || "—"}</strong>
+                  <strong>{members.map((member) => `${member.name}: ${intro.memberAccepted?.[member.id] ? "yes" : "not yet"}`).join(" · ") || "—"}</strong>
                 </div>
                 <div className="prop">
                   <span>Requirement</span>
                   <strong>{requirement ? `${requirement.monthlyVolume.toLocaleString("en-GB")} ${requirement.unit} ${requirement.productFamily}` : "Not linked"}</strong>
                 </div>
               </div>
-              {intro.history.length ? <p className="meta">{intro.history.map((step) => `${step.status} ${step.at} (${step.by})`).join(" → ")}</p> : null}
+              {intro.history.length ? (
+                <ol className="intro-timeline">
+                  {intro.history.map((step, index) => (
+                    <li key={`${step.status}-${index}`}>
+                      <strong>{pretty(step.status)}</strong> · {formatWhen(step.at)} · {state.users.find((item) => item.id === step.by)?.label.split(" · ")[0] ?? step.by}
+                    </li>
+                  ))}
+                </ol>
+              ) : null}
               {intro.kncciNotes.map((line) => (
-                <p key={line}>{line}</p>
+                <p key={line} className="intro-card__note">{line}</p>
               ))}
-              {members.map((member) => (
-                <MemberEvidence key={member.id} memberId={member.id} requirementId={intro.requirementId} />
-              ))}
-              <p>
-                <Link href="/kncci/hearing?tab=beside-demand">Open the hearing beside this demand</Link>.
-              </p>
+              <div className="intro-card__evidence">
+                {members.map((member) => (
+                  <MemberEvidence key={member.id} memberId={member.id} requirementId={intro.requirementId} />
+                ))}
+              </div>
               {!gate.ok ? (
-                <p>
+                <p className="intro-card__gate">
                   {gateSentence(gate.reason)} {gate.memberIds.map((id) => members.find((member) => member.id === id)?.name ?? id).join(", ")}.
                 </p>
               ) : null}
-              {upcoming && (upcoming !== "introduced" || accepted) ? (
-                <button className="btn-pill btn-pill--sm" style={{ marginTop: "0.55rem" }} onClick={() => setNote(advanceIntro(intro.id))}>
-                  Mark {upcoming.replaceAll("_", " ")}
-                </button>
-              ) : null}
-              {intro.status === "held" ? (
-                <button className="btn-pill btn-pill--sm" style={{ marginTop: "0.55rem" }} onClick={() => resumeIntro(intro.id)}>
-                  Resume
-                </button>
-              ) : null}
-              {intro.status !== "held" && intro.status !== "closed" ? (
+              <div className="intro-card__actions">
+                {upcoming && (upcoming !== "introduced" || accepted) ? (
+                  <button className="btn-pill btn-pill--sm" type="button" onClick={() => setNote(advanceIntro(intro.id))}>
+                    Mark {upcoming.replaceAll("_", " ")}
+                  </button>
+                ) : null}
+                {intro.status === "held" ? (
+                  <button className="btn-pill btn-pill--sm" type="button" onClick={() => resumeIntro(intro.id)}>
+                    Resume
+                  </button>
+                ) : null}
+                {intro.status !== "held" && intro.status !== "closed" ? (
+                  <button
+                    className="btn-pill btn-pill--ghost btn-pill--sm"
+                    type="button"
+                    onClick={() => {
+                      const text = window.prompt("Note for the hold") ?? "";
+                      holdIntro(intro.id, text);
+                    }}
+                  >
+                    Hold
+                  </button>
+                ) : null}
                 <button
                   className="btn-pill btn-pill--ghost btn-pill--sm"
-                  style={{ marginTop: "0.55rem", marginLeft: "0.4rem" }}
+                  type="button"
                   onClick={() => {
-                    const text = window.prompt("Note for the hold") ?? "";
-                    holdIntro(intro.id, text);
+                    const text = window.prompt("Note on this introduction") ?? "";
+                    if (text) noteIntro(intro.id, text);
                   }}
                 >
-                  Hold
+                  Add a note
                 </button>
-              ) : null}
-              <button
-                className="btn-pill btn-pill--ghost btn-pill--sm"
-                style={{ marginTop: "0.55rem", marginLeft: "0.4rem" }}
-                onClick={() => {
-                  const text = window.prompt("Note on this introduction") ?? "";
-                  if (text) noteIntro(intro.id, text);
-                }}
-              >
-                Add a note
-              </button>
-              {intro.status !== "closed" ? (
-                <button
-                  className="btn-pill btn-pill--ghost btn-pill--sm"
-                  style={{ marginTop: "0.55rem", marginLeft: "0.4rem" }}
-                  onClick={() => closeIntro(intro.id, window.prompt("Outcome: no deal, not ready, withdrawn, declined") || "closed")}
-                >
-                  Close
-                </button>
-              ) : null}
+                {intro.status !== "closed" ? (
+                  <button
+                    className="btn-pill btn-pill--ghost btn-pill--sm"
+                    type="button"
+                    onClick={() => closeIntro(intro.id, window.prompt("Outcome: no deal, not ready, withdrawn, declined") || "closed")}
+                  >
+                    Close
+                  </button>
+                ) : null}
+                <Link className="linkish ml-auto text-sm" href="/kncci/hearing?tab=beside-demand">
+                  Open the hearing beside this demand
+                </Link>
+              </div>
             </article>
           );
         })}
@@ -227,7 +259,6 @@ export default function KncciIntroductions() {
           </article>
         ))}
       </PortalSection>
-      {note ? <p className="portal-callout">{note}</p> : null}
     </>
   );
 }

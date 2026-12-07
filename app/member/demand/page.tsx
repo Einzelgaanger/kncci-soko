@@ -2,7 +2,7 @@
 
 import { partyLabel } from "@/lib/access";
 import { PageHeader, PortalSection, RuleCard, ScoreParts, StatCard } from "@/components/portal";
-import { monthlyKg } from "@/lib/read";
+import { marketName, monthlyKg } from "@/lib/read";
 import { familyMatches, readyForAsk, scoreBusiness } from "@/lib/match";
 import { useSoko } from "@/lib/store";
 
@@ -24,18 +24,21 @@ export default function DemandPage() {
       {scored.map(({ requirement, fit, party }) => (
         <PortalSection key={requirement.id} title={party ? partyLabel(party, requirement.productFamily) : "A buyer"} desc={requirement.text}>
           <div className="prop-grid wide">
-            <div className="prop"><span>Asked</span><strong>{requirement.monthlyVolume.toLocaleString("en-GB")} {requirement.unit}</strong></div>
+            <div className="prop"><span>Asked</span><strong>{requirement.monthlyVolume.toLocaleString("en-GB")} {requirement.unit} a month</strong></div>
             <div className="prop"><span>Certificates</span><strong>{requirement.certificates.join(", ") || "None named"}</strong></div>
-            <div className="prop"><span>Market</span><strong>{requirement.market}</strong></div>
-            <div className="prop"><span>Score</span><strong>{fit?.score ?? "—"}{fit?.gated ? " · closed" : ""}</strong>{fit ? <ScoreParts parts={fit.parts} score={fit.score} /> : null}</div>
-            {fit && member ? <RuleCard title={readyForAsk(member, requirement).ready ? "Ready for this ask" : "Not ready for this ask"} rules={readyForAsk(member, requirement).rules} /> : null}
+            <div className="prop"><span>Market</span><strong>{marketName(requirement.market)}</strong></div>
+            <div className="prop"><span>Your score</span><strong>{fit ? `${fit.score} of 100` : "—"}{fit?.gated ? " · closed" : ""}</strong></div>
           </div>
-          {fit ? (
-            <div className="table-wrap">
-              <table className="obj-table">
-                <thead><tr><th>Reading</th></tr></thead>
-                <tbody>{fit.reasons.map((reason) => <tr key={reason}><td>{reason}</td></tr>)}</tbody>
-              </table>
+          {fit && member ? (
+            <div className="demand-fit">
+              <RuleCard title={readyForAsk(member, requirement).ready ? "Ready for this ask" : "Not ready for this ask yet"} rules={readyForAsk(member, requirement).rules} />
+              <div className="evidence">
+                <p className="rule-card__title">How the score adds up</p>
+                <ScoreParts parts={fit.parts} score={fit.score} />
+                <ul className="demand-fit__reasons">
+                  {fit.reasons.map((reason) => <li key={reason}>{reason}</li>)}
+                </ul>
+              </div>
             </div>
           ) : null}
         </PortalSection>

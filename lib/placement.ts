@@ -26,7 +26,9 @@ export function bandSummary(eventId: string, stands: Stand[], members: Member[])
     return {
       band,
       mean,
-      sumText: withContacts.length ? `${mean} mean contacts · ${group.length} stands` : `${group.length} stands · contacts not yet filed`,
+      sumText: withContacts.length
+        ? `${mean} mean contacts · ${group.length} ${group.length === 1 ? "stand" : "stands"}`
+        : group.length ? `${group.length} ${group.length === 1 ? "stand" : "stands"} · contacts not yet filed` : "No stands",
       stands: group.map((stand) => {
         const member = byId.get(stand.memberId);
         return {
@@ -54,4 +56,4 @@ export function placementSwitchers(stands: Stand[]) {
     .map(([memberId, visits]) => ({ memberId, visits }));
 }
 
-export const placementBanner = "Nine stands. Placement, readiness and sector are mixed together here. This does not show that entrance stands are better businesses.";
+export const placementBanner = "Placement, readiness and sector are mixed together here. This does not show that entrance stands are better businesses.";

@@ -3,8 +3,10 @@
 import { useMemo, useState } from "react";
 import { countyRows, corpusShape, industryRows, issueIndex, localityRows, marketRows, placeReadings } from "@/lib/atlas";
 import { ISSUE_HUE } from "@/components/chrome";
+import { PageHeader, PortalSection, StatCard } from "@/components/portal";
 import { BandLegend } from "@/components/viz/band-legend";
 import { Matrix } from "@/components/viz/matrix";
+import { MARKET_NAMES } from "@/lib/read";
 import { countyOf } from "@/lib/hearing";
 import { countyRisk } from "@/lib/risk";
 import { coverage, rankFor } from "@/lib/match";
@@ -16,7 +18,7 @@ function pretty(value: string) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-export function AtlasView({ focus = "all" }: { focus?: "all" | "county" }) {
+export function AtlasView() {
   const { state, user } = useSoko();
   const issues = useMemo(() => issueIndex(state.sections).map((row) => row.issue), [state.sections]);
   const ranked = useMemo(() => issueIndex(state.sections), [state.sections]);
@@ -43,141 +45,141 @@ export function AtlasView({ focus = "all" }: { focus?: "all" | "county" }) {
   }
 
   const lead = readings.filter((row) => row.placeProblem);
+  const countyName = state.gazetteer.find((place) => place.id === countyId)?.name ?? countyId;
 
   return (
-    <div className={focus === "all" ? "brief" : "brief brief-inset"}>
-      {focus === "all" ? (
-        <header className="report-mast">
-          <p className="kicker">KNCCI hearing</p>
-          <h1>Counted, then cut by place, industry and market.</h1>
-          <div className="mast-findings">
-            {lead.length ? lead.map((row) => (
-              <p key={`${row.countyId}-${row.issue}`}>
-                {row.countyName}. {pretty(row.issue)} is named by {row.label} speakers, across {row.industries.join(", ")}. The place test holds.
-              </p>
-            )) : <p>Open a county. The place test is waiting on three rules: speakers, industries, and share.</p>}
-          </div>
-        </header>
-      ) : null}
+    <>
+      <PageHeader title="Reports" subtitle="The hearing, counted, then cut by place, industry and market. Click any bar or cell to see who is behind the number." />
 
-      {focus === "all" ? (
-        <section>
-          <div className="stat-row">
-            <div className="stat"><p className="kicker">Sections</p><p className="figure mt-3">{shape.sections}</p></div>
-            <div className="stat"><p className="kicker">Speakers</p><p className="figure mt-3">{shape.speakers}</p></div>
-            <div className="stat"><p className="kicker">Complaint sections</p><p className="figure mt-3">{shape.byType.find((row) => row.type === "complaint")?.sections ?? 0}</p></div>
-          </div>
-          <div className="type-strip" aria-label="Section types">
-            {shape.byType.map((row) => (
-              <div key={row.type} style={{ flexGrow: Math.max(row.sections, 0.35) }}>
-                <span className="type-n">{row.sections}</span>
-                <span className="type-l">{row.type}</span>
-                <span className="type-s">{row.speakers} speakers</span>
-              </div>
-            ))}
-          </div>
-          <p className="mt-3 max-w-2xl text-sm text-muted">A complaint counts once per speaker, per issue, per place. Identity, fact and ask are in the corpus and stay out of the complaint share.</p>
-        </section>
-      ) : null}
+      <div className="portal-callout report-findings">
+        {lead.length ? (
+          lead.map((row) => (
+            <p key={`${row.countyId}-${row.issue}`}>
+              <strong>{row.countyName}.</strong> {pretty(row.issue)} is named by {row.label} speakers, across {row.industries.join(", ")}. The place test holds.
+            </p>
+          ))
+        ) : (
+          <p>Open a county. The place test is waiting on three rules: speakers, industries, and share.</p>
+        )}
+      </div>
 
-      <section className="mt-10">
-        <h2 className="text-3xl">Issues, as a share of every speaker</h2>
-        <div className="mt-4">
-          {ranked.map((row) => (
-            <button key={row.issue} className="meter" onClick={() => reveal(`${pretty(row.issue)} · ${row.label}`, row.numerIds)}>
-              <span className="capitalize">{pretty(row.issue)}</span>
-              <span className="meter-track" aria-hidden>
-                <span className="meter-fill" style={{ width: `${Math.round(row.share * 100)}%`, background: ISSUE_HUE[row.issue] ?? "#1A2420" }} />
-              </span>
-              <span className="meter-n">{row.label}</span>
+      <div className="portal-metrics">
+        <StatCard label="Sections" value={shape.sections} context={shape.byType.map((row) => `${row.type} ${row.sections}`).join(" · ")} />
+        <StatCard label="Speakers" value={shape.speakers} context="A complaint counts once per speaker, per issue, per place." />
+        <StatCard
+          label="Complaint sections"
+          value={shape.byType.find((row) => row.type === "complaint")?.sections ?? 0}
+          context={`${shape.byType.find((row) => row.type === "complaint")?.speakers ?? 0} speakers complained. Identity, fact and ask stay out of the share.`}
+        />
+      </div>
+
+      <PortalSection title="Issues, as a share of every speaker" desc="Each bar is speakers who raised the issue over every speaker heard. Click a bar to see the names.">
+        {ranked.map((row) => (
+          <button key={row.issue} type="button" className="meter" onClick={() => reveal(`${pretty(row.issue)} · ${row.label}`, row.numerIds)}>
+            <span>{pretty(row.issue)}</span>
+            <span className="meter-track" aria-hidden>
+              <span className="meter-fill" style={{ width: `${Math.round(row.share * 100)}%`, background: ISSUE_HUE[row.issue] ?? "#1A2420" }} />
+            </span>
+            <span className="meter-n">{row.label}</span>
+          </button>
+        ))}
+      </PortalSection>
+
+      <PortalSection title="County by issue" desc="The complaint sits in the county. The denominator is every speaker heard there.">
+        <div className="report-split">
+          <Matrix rows={counties} bands onCell={(row, cell) => reveal(`${row.label} · ${pretty(cell.issue)} · ${cell.label}`, cell.numerIds)} />
+          <BandLegend counts={risk.bandCounts} kind="place" />
+        </div>
+      </PortalSection>
+
+      <PortalSection
+        title="The place test, rule by rule"
+        desc="A place problem needs all three: 3 speakers, 2 industries, and at least half the speakers in the county. The dominant issue is the one named by the most speakers. A tie is kept."
+      >
+        <div className="grid gap-3 lg:grid-cols-2">
+          {readings.map((row) => (
+            <article key={`${row.countyId}-${row.issue}`} className="place-card">
+              <button
+                type="button"
+                className="text-left"
+                onClick={() => {
+                  setCountyId(row.countyId);
+                  reveal(`${row.countyName} · ${pretty(row.issue)}`, row.numerIds);
+                }}
+              >
+                <span className={row.placeProblem ? "chip chip-amber" : "chip chip-ink"}>{row.placeProblem ? "Place problem" : "Rules still open"}</span>
+                <p className="mt-2 text-lg font-bold">{row.countyName}</p>
+                <p className="text-sm text-muted">
+                  {pretty(row.issue)} · {row.label}
+                </p>
+              </button>
+              <ul className="rule-card__rules">
+                {row.rules.map((rule) => (
+                  <li key={rule.label}>
+                    <span className={rule.pass ? "rule-mark is-met" : "rule-mark"}>{rule.pass ? "Met" : "Open"}</span>
+                    <span className="rule-label">{rule.label}</span>
+                    <span className="rule-detail">{rule.detail}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </PortalSection>
+
+      <PortalSection title={`Inside ${countyName}`} desc="Same issue, split to the place named in the section. Kabarnet can move without the rest of Baringo moving with it.">
+        <div className="flex flex-wrap gap-2">
+          {counties.map((row) => (
+            <button
+              key={row.id}
+              type="button"
+              className={row.id === countyId ? "btn-pill btn-pill--sm" : "btn-pill btn-pill--ghost btn-pill--sm"}
+              onClick={() => setCountyId(row.id)}
+            >
+              {row.label}
             </button>
           ))}
         </div>
-      </section>
+        <Matrix rows={places} bands onCell={(row, cell) => reveal(`${row.label} · ${pretty(cell.issue)} · ${cell.label}`, cell.numerIds)} />
+      </PortalSection>
 
-      <div className="mt-8 flex flex-wrap gap-6 lg:items-start">
-        <div className="min-w-0 flex-1">
-          <Matrix
-            title="County by issue"
-            note="The complaint sits in the county. The denominator is every speaker heard there."
-            rows={counties}
-            bands
-            onCell={(row, cell) => reveal(`${row.label} · ${pretty(cell.issue)} · ${cell.label}`, cell.numerIds)}
-          />
-        </div>
-        <BandLegend counts={risk.bandCounts} kind="place" />
-      </div>
+      <PortalSection
+        title="Industry by issue"
+        desc="The complaint is labelled with the industry heard in the speech. A beekeeper filed under another sector still sits here when the section says honey."
+      >
+        <Matrix
+          rows={industries}
+          bands
+          kind="industry"
+          onCell={(row, cell) => reveal(`${pretty(row.label)} · ${pretty(cell.issue)} · ${cell.label}`, cell.numerIds)}
+        />
+      </PortalSection>
 
-      {focus === "all" ? (
-        <>
-          <section className="mt-12">
-            <h2 className="text-3xl">The place test, rule by rule</h2>
-            <p className="mt-2 max-w-2xl text-sm text-muted">A place problem needs all three: 3 speakers, 2 industries, and at least half the speakers in the county. The dominant issue is the one named by the most speakers. A tie is kept.</p>
-            <div className="mt-5 grid gap-4 lg:grid-cols-2">
-              {readings.map((row) => (
-                <article key={`${row.countyId}-${row.issue}`} className="place-card">
-                  <button className="text-left" onClick={() => { setCountyId(row.countyId); reveal(`${row.countyName} · ${pretty(row.issue)}`, row.numerIds); }}>
-                    <p className="kicker">{row.placeProblem ? "Place problem" : "Rules still open"}</p>
-                    <p className="mt-1 font-display text-2xl">{row.countyName}</p>
-                    <p className="capitalize text-muted">{pretty(row.issue)} · {row.label}</p>
-                  </button>
-                  <ul className="mt-4 space-y-2">
-                    {row.rules.map((rule) => (
-                      <li key={rule.label} className="flex items-baseline justify-between gap-3 text-sm">
-                        <span>{rule.label}</span>
-                        <span className={rule.pass ? "chip chip-lake" : "chip chip-ink"}>{rule.pass ? "Met" : "Open"} · {rule.detail}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              ))}
-            </div>
-          </section>
+      <PortalSection
+        title="Market joined to the issue"
+        desc="A speaker is in this row when any section names the market. The issue can sit on a different section of the same note."
+      >
+        <Matrix
+          rows={markets}
+          bands
+          onCell={(row, cell) => reveal(`${MARKET_NAMES[row.label] ?? pretty(row.label)} · ${pretty(cell.issue)} · ${cell.label}`, cell.numerIds)}
+        />
+      </PortalSection>
 
-          <section className="mt-12">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <h2 className="text-3xl">Inside {state.gazetteer.find((place) => place.id === countyId)?.name}</h2>
-              <div className="flex flex-wrap gap-2">
-                {counties.map((row) => (
-                  <button key={row.id} className={row.id === countyId ? "chip chip-lake" : "chip chip-ink"} onClick={() => setCountyId(row.id)}>{row.label}</button>
-                ))}
-              </div>
-            </div>
-            <p className="mt-2 text-sm text-muted">Same issue, split to the place named in the section. Kabarnet can move without the rest of Baringo moving with it.</p>
-            <Matrix rows={places} bands onCell={(row, cell) => reveal(`${row.label} · ${pretty(cell.issue)} · ${cell.label}`, cell.numerIds)} />
-          </section>
-
-          <Matrix
-            title="Industry by issue"
-            note="The complaint is labelled with the industry heard in the speech. A beekeeper filed under another sector still sits here when the section says honey."
-            rows={industries}
-            bands
-            kind="industry"
-            onCell={(row, cell) => reveal(`${pretty(row.label)} · ${pretty(cell.issue)} · ${cell.label}`, cell.numerIds)}
-          />
-
-          <Matrix
-            title="Market joined to the issue"
-            note="A speaker is in this row when any section names the market. The issue can sit on a different section of the same note. That is the domestic-roads rule, applied to every market."
-            rows={markets}
-            bands
-            onCell={(row, cell) => reveal(`${pretty(row.label)} · ${pretty(cell.issue)} · ${cell.label}`, cell.numerIds)}
-          />
-
-          <Supply />
-        </>
-      ) : null}
+      <Supply />
 
       {open ? (
-        <aside className="name-drawer">
+        <aside className="name-drawer" role="dialog" aria-label={open.title}>
           <div className="flex items-start justify-between gap-4">
-            <p className="font-display text-2xl">{open.title}</p>
-            <button className="text-sm font-bold" onClick={() => setOpen(null)}>Close</button>
+            <p className="text-lg font-bold">{open.title}</p>
+            <button type="button" className="btn-pill btn-pill--ghost btn-pill--sm" onClick={() => setOpen(null)}>
+              Close
+            </button>
           </div>
-          <p className="mt-3 text-sm leading-relaxed">{open.ids.length ? open.ids.map(nameOf).join(", ") : "No speaker in this cell."}</p>
+          <p className="mt-2 text-sm leading-relaxed">{open.ids.length ? open.ids.map(nameOf).join(", ") : "No speaker in this cell."}</p>
         </aside>
       ) : null}
-    </div>
+    </>
   );
 }
 
@@ -185,50 +187,56 @@ function Supply() {
   const { state, user } = useSoko();
   const active = state.requirements.filter((item) => item.status === "active");
   return (
-    <section className="mt-14">
-      <h2 className="text-3xl">Supply set against a live requirement</h2>
-      <p className="mt-2 max-w-2xl text-sm text-muted">Strict keeps a business only when every named certificate is verified. Relaxed keeps every business the score will rank, and stops once the volume is met. A mentorship gate stays off both bars.</p>
-      <div className="mt-6 space-y-10">
+    <PortalSection
+      title="Supply set against a live requirement"
+      desc="Strict keeps a business only when every named certificate is verified. Relaxed keeps every business the score will rank, and stops once the volume is met. A mentorship gate stays off both bars."
+    >
+      <div className="grid gap-3 lg:grid-cols-2">
         {active.map((requirement) => {
           const cover = coverage(state.members, requirement);
           const ranked = rankFor(state.members, requirement).slice(0, 5);
           const party = state.counterparties.find((item) => item.id === requirement.counterpartyId);
           return (
-            <article key={requirement.id}>
-              <p className="kicker">{user?.role === "kncci_county" && party ? partyLabel(party, requirement.productFamily) : (party?.org ?? requirement.counterpartyId)} · {requirement.market} · {requirement.monthlyVolume.toLocaleString("en-GB")} {requirement.unit}</p>
-              <h3 className="mt-1 max-w-3xl font-display text-2xl leading-snug">{requirement.text}</h3>
-              <div className="mt-4 max-w-xl">
+            <article key={requirement.id} className="place-card">
+              <p className="kicker">
+                {user?.role === "kncci_county" && party ? partyLabel(party, requirement.productFamily) : (party?.org ?? requirement.counterpartyId)} ·{" "}
+                {MARKET_NAMES[requirement.market] ?? pretty(requirement.market)} · {requirement.monthlyVolume.toLocaleString("en-GB")} {requirement.unit}
+              </p>
+              <h3 className="mt-1 text-base font-bold leading-snug">{requirement.text}</h3>
+              <div className="mt-2">
                 <Meter label="Strict" pct={cover.strict.pct} detail={`${cover.strict.total.toLocaleString("en-GB")} ${requirement.unit} · ${cover.strict.names.join(", ") || "none verified"}`} />
                 <Meter label="Relaxed" pct={cover.relaxed.pct} detail={`${cover.relaxed.total.toLocaleString("en-GB")} ${requirement.unit} · ${cover.relaxed.names.join(", ") || "none"}`} />
               </div>
-              <ol className="mt-4 max-w-xl">
+              <ol className="mt-2">
                 {ranked.map((row) => (
-                  <li key={row.member.id} className="flex items-baseline justify-between gap-4 border-b border-line py-2">
-                    <span className="font-display text-xl">{row.member.name}</span>
-                    <span className="text-sm">{row.score}{row.gated ? " · mentorship route" : ` · stage ${row.stage}`}</span>
+                  <li key={row.member.id} className="flex items-baseline justify-between gap-4 border-b border-line py-1.5 text-sm">
+                    <span className="font-semibold">{row.member.name}</span>
+                    <span className="text-muted tabular-nums">
+                      {row.score} of 100{row.gated ? " · mentorship route" : ` · stage ${row.stage}`}
+                    </span>
                   </li>
                 ))}
               </ol>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed">{cover.sentence}</p>
+              <p className="mt-3 text-sm leading-relaxed text-muted">{cover.sentence}</p>
             </article>
           );
         })}
       </div>
-    </section>
+    </PortalSection>
   );
 }
 
 function Meter({ label, pct, detail }: { label: string; pct: number; detail: string }) {
   return (
-    <div className="py-2">
+    <div className="py-1.5">
       <div className="flex items-baseline justify-between gap-3 text-sm">
-        <span>{label}</span>
-        <span className="font-display text-2xl">{pct}%</span>
+        <span className="font-semibold">{label}</span>
+        <span className="text-lg font-bold tabular-nums">{pct}%</span>
       </div>
       <span className="meter-track mt-1" aria-hidden>
         <span className="meter-fill" style={{ width: `${Math.min(100, Math.max(0, pct))}%`, background: "#1A2420" }} />
       </span>
-      <p className="mt-1 text-sm text-muted">{detail}</p>
+      <p className="mt-1 text-xs text-muted">{detail}</p>
     </div>
   );
 }

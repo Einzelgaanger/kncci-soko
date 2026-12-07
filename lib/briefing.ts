@@ -3,6 +3,13 @@ import { countyOf, hearingReport } from "./hearing";
 import { countyRisk, formatShare, industryReadings, RISK_LABELS } from "./risk";
 import type { Seed } from "./types";
 
+const MARKET_LABELS: Record<string, string> = { eac: "EAC", comesa: "COMESA", no_buyer: "No buyer named" };
+
+function capital(value: string) {
+  const text = value.replaceAll("_", " ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 export interface BriefingLine {
   kind: "place" | "elevated" | "industry" | "market" | "corpus" | "consequence" | "unused";
   text: string;
@@ -60,13 +67,16 @@ export function assembleBriefing(
     .filter((row) => row.band === "place")
     .slice(0, 4)
     .forEach((row) => {
+      const overlapCounty = row.overlap[0]
+        ? state.gazetteer.find((place) => place.id === row.overlap[0].county)?.name ?? row.overlap[0].county
+        : "";
       const overlap =
         row.overlap.length > 0
-          ? ` ${row.overlap[0].speakers} of these speakers sit in ${row.overlap[0].county}, where the same issue is a place problem.`
+          ? ` ${row.overlap[0].speakers} of these speakers sit in ${overlapCounty}, where the same issue is a place problem.`
           : "";
       lines.push({
         kind: "industry",
-        text: `${row.industry}: ${RISK_LABELS.place.industry} on ${row.issue.replaceAll("_", " ")} — ${formatShare(row.reading.n, row.reading.N).text} across ${row.reading.spread} counties.${overlap}`,
+        text: `${capital(row.industry)}: ${RISK_LABELS.place.industry.toLowerCase()} on ${row.issue.replaceAll("_", " ")} — ${formatShare(row.reading.n, row.reading.N).text} across ${row.reading.spread} ${row.reading.spread === 1 ? "county" : "counties"}.${overlap}`,
         publishable: row.reading.n >= 3,
       });
     });
@@ -78,7 +88,7 @@ export function assembleBriefing(
     .forEach(({ market, cell }) => {
       lines.push({
         kind: "market",
-        text: `${market}: ${cell.issue.replaceAll("_", " ")} named by ${cell.label} speakers who named this market.`,
+        text: `${MARKET_LABELS[market] ?? capital(market)} market: ${cell.issue.replaceAll("_", " ")} named by ${cell.label} speakers who named this market.`,
         publishable: true,
       });
     });
@@ -87,7 +97,10 @@ export function assembleBriefing(
   if (linked) {
     lines.push({
       kind: "consequence",
-      text: `${linked} consequence sections are counted under their cause and do not add a second issue vote.`,
+      text:
+        linked === 1
+          ? "1 consequence section is counted under its cause and does not add a second issue vote."
+          : `${linked} consequence sections are counted under their cause and do not add a second issue vote.`,
       publishable: true,
     });
   }
@@ -96,7 +109,7 @@ export function assembleBriefing(
   if (unused.length) {
     lines.push({
       kind: "unused",
-      text: `Not yet raised in this filter: ${unused.join(", ")}.`,
+      text: `Not yet raised in this filter: ${unused.map((code) => code.replaceAll("_", " ")).join(", ")}.`,
       publishable: false,
     });
   }

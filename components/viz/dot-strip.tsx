@@ -16,7 +16,7 @@ export function DotStrip({ rows, means }: { rows: BandRow[]; means?: { band: str
         return (
           <div key={row.band}>
             <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
-              <span className="font-bold capitalize">{bandLabel}</span>
+              <span className="font-bold">{bandLabel}</span>
               <span className="text-muted tabular-nums">{row.sumText}</span>
             </div>
             <div className="mt-2 flex flex-wrap items-end gap-1 min-h-[1.25rem]">
@@ -29,8 +29,8 @@ export function DotStrip({ rows, means }: { rows: BandRow[]; means?: { band: str
                     className="inline-block rounded-full"
                     title={`${stand.memberId} · stage ${stand.stage}${typeof stand.contacts === "number" ? ` · ${stand.contacts} contacts` : ""}`}
                     style={{
-                      width: `${Math.round(scale * 12)}px`,
-                      height: `${Math.round(scale * 12)}px`,
+                      width: `${Math.round(scale * 20)}px`,
+                      height: `${Math.round(scale * 20)}px`,
                       background: STAGE_FILL[stand.stage] ?? STAGE_FILL[0],
                       border: typeof stand.contacts !== "number" ? "1px dashed var(--line, #c5d9cb)" : undefined,
                     }}

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { StatusChip } from "@/components/chrome";
 import { EmptyShell, PageHeader, Pager, PortalSection, ScaleLine, StatCard } from "@/components/portal";
 import { docMatrix, expiringWithin } from "@/lib/docs";
 import { speakerName } from "@/lib/read";
@@ -65,21 +66,26 @@ export default function VerificationPage() {
         ) : null}
         <ScaleLine showing={`${queueSlice.rows.length} items`} total={queueSlice.total} />
         {queueSlice.rows.map(({ member, document }) => (
-          <article key={`${member.id}-${document.type}`} className="evidence">
-            <p>
-              <Link href={`/kncci/members/${member.id}`}>{member.name}</Link> · {document.type} · {document.status.replaceAll("_", " ")}
-              {document.fileName ? ` · ${document.fileName}` : ""}
-            </p>
-            <button className="btn-pill btn-pill--sm" style={{ marginTop: "0.45rem" }} onClick={() => verifyDocument(member.id, document.type)}>
-              Verify
-            </button>
-            <button
-              className="btn-pill btn-pill--ghost btn-pill--sm"
-              style={{ marginLeft: "0.4rem" }}
-              onClick={() => returnDocument(member.id, document.type, "Return this for a clearer scan.")}
-            >
-              Return
-            </button>
+          <article key={`${member.id}-${document.type}`} className="desk-row">
+            <span>
+              <strong>
+                <Link href={`/kncci/members/${member.id}`}>{member.name}</Link> · {document.type}
+              </strong>
+              {document.fileName ? <span className="stat-detail">{document.fileName}</span> : null}
+            </span>
+            <span className="flex flex-wrap items-center gap-2">
+              <StatusChip status={document.status} />
+              <button className="btn-pill btn-pill--sm" type="button" onClick={() => verifyDocument(member.id, document.type)}>
+                Verify
+              </button>
+              <button
+                className="btn-pill btn-pill--ghost btn-pill--sm"
+                type="button"
+                onClick={() => returnDocument(member.id, document.type, "Return this for a clearer scan.")}
+              >
+                Return
+              </button>
+            </span>
           </article>
         ))}
         <Pager page={queueSlice.page} pageSize={queueSlice.pageSize} total={queueSlice.total} onPage={setQueuePage} />
@@ -151,15 +157,18 @@ export default function VerificationPage() {
           const member = state.members.find((item) => item.id === row.memberId);
           return (
             <article key={row.id} className="evidence">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <p className="font-semibold">
+                  <Link href={`/kncci/members/${row.memberId}`}>{member?.name ?? row.memberId}</Link>: the form says {row.profileValue}, the speech says {row.speechValue}
+                </p>
+                <StatusChip status={row.status} />
+              </div>
               <p className="meta">
-                {row.id} · {row.kind} · {row.status} · {row.sectionId}
-              </p>
-              <p>
-                <Link href={`/kncci/members/${row.memberId}`}>{member?.name ?? row.memberId}</Link> · profile {row.profileValue} · speech {row.speechValue}
+                {row.id} · {row.kind} · section {row.sectionId}
               </p>
               {section ? (
                 <>
-                  <p>{section.quoteEn}</p>
+                  <p className="italic">“{section.quoteEn}”</p>
                   <p className="meta">
                     {speakerName(section.speakerId, state.sections, state.members, state.gazetteer, user)} · confidence {section.confidence} · {section.start}s–{section.end}s
                   </p>

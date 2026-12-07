@@ -2,6 +2,7 @@
 
 import { ISSUE_HUE } from "@/components/chrome";
 import type { AtlasRow, IssueCell } from "@/lib/atlas";
+import { MARKET_NAMES } from "@/lib/read";
 import { bandFor, formatShare, type RiskBand } from "@/lib/risk";
 
 function pretty(value: string) {
@@ -34,17 +35,18 @@ export function Matrix({
   const issues = rows[0]?.cells.map((cell) => cell.issue) ?? [];
   if (!rows.length) {
     return (
-      <section className="mt-8">
-        {title ? <h2 className="text-xl font-bold">{title}</h2> : null}
-        <p className="mt-2 text-sm text-muted">No speakers in this slice yet.</p>
+      <section className="mt-6">
+        {title ? <h2 className="text-base font-bold">{title}</h2> : null}
+        <p className="mt-1 text-sm text-muted">No speakers in this slice yet.</p>
       </section>
     );
   }
+  const headed = !!(title || note);
   return (
-    <section className="mt-8">
-      {title ? <h2 className="text-xl font-bold">{title}</h2> : null}
-      {note ? <p className="mt-2 max-w-2xl text-sm text-muted">{note}</p> : null}
-      <div className="matrix-scroll mt-4">
+    <section className={headed ? "mt-6" : "mt-3 first:mt-0"}>
+      {title ? <h2 className="text-base font-bold">{title}</h2> : null}
+      {note ? <p className="mt-1 max-w-2xl text-sm text-muted">{note}</p> : null}
+      <div className={headed ? "matrix-scroll mt-3" : "matrix-scroll"}>
         <table className="matrix">
           <thead>
             <tr>
@@ -58,8 +60,8 @@ export function Matrix({
             {rows.map((row) => (
               <tr key={row.id}>
                 <th>
-                  <span className="row-name capitalize">{row.label}</span>
-                  <span className="row-n">{row.speakerIds.length} speakers</span>
+                  <span className="row-name">{MARKET_NAMES[row.label] ?? pretty(row.label)}</span>
+                  <span className="row-n">{row.speakerIds.length} {row.speakerIds.length === 1 ? "speaker" : "speakers"}</span>
                 </th>
                 {row.cells.map((cell) => {
                   const spread = (cell as IssueCell & { industries?: string[] }).industries?.length ?? (cell.n > 0 ? 1 : 0);

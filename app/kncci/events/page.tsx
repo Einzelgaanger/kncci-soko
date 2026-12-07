@@ -7,23 +7,10 @@ import { placementBanner, bandSummary, placementMeans } from "@/lib/placement";
 import { readinessStage } from "@/lib/match";
 import { useState } from "react";
 import { eventPhase } from "@/lib/access";
+import { BAND_LABELS, displayEventName, showDates } from "@/lib/read";
 import { useSoko } from "@/lib/store";
 
 const BANDS = ["near", "middle", "far"] as const;
-
-function showDates(value: string) {
-  const [startRaw, endRaw] = value.split("/");
-  const start = new Date(`${startRaw}T00:00:00Z`);
-  const end = new Date(`${endRaw}T00:00:00Z`);
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return value;
-  const month = end.toLocaleString("en-GB", { month: "short", timeZone: "UTC" });
-  if (start.getUTCMonth() === end.getUTCMonth()) return `${start.getUTCDate()}–${end.getUTCDate()} ${month} ${end.getUTCFullYear()}`;
-  return value;
-}
-
-function displayEventName(name: string) {
-  return name.replace(/\s*\(sample\)\s*/gi, "").trim();
-}
 
 export default function EventsPage() {
   const { state } = useSoko();
@@ -36,7 +23,7 @@ export default function EventsPage() {
   const standCount = stands.length;
 
   return (
-    <div>
+    <>
       <PageHeader
         title={event ? displayEventName(event.name) : "Events"}
         subtitle={`${event ? showDates(event.dates) : ""}${event?.venue ? ` · ${event.venue}` : ""} · ${phase}. Contacts in three days, set beside readiness, so placement is not mistaken for quality.`}
@@ -74,10 +61,16 @@ export default function EventsPage() {
           />
         ))}
       </div>
-      {BANDS.map((band) => (
-        <section key={band} className="mt-10">
-          <h2 className="text-2xl capitalize">{band}</h2>
-          <table className="obj-table">
+      <PortalSection title="Stands by distance" desc="Each band lists its stands with contacts filed in the three days after the floor closed.">
+        <div className="table-wrap">
+          <table className="obj-table band-table">
+            <colgroup>
+              <col style={{ width: "38%" }} />
+              <col style={{ width: "18%" }} />
+              <col style={{ width: "10%" }} />
+              <col style={{ width: "18%" }} />
+              <col style={{ width: "16%" }} />
+            </colgroup>
             <thead>
               <tr>
                 <th>Business</th>
@@ -87,27 +80,32 @@ export default function EventsPage() {
                 <th>Readiness</th>
               </tr>
             </thead>
-            <tbody>
-              {stands
-                .filter((stand) => stand.distanceBand === band)
-                .map((stand) => {
-                  const member = state.members.find((item) => item.id === stand.memberId);
-                  return (
-                    <tr key={stand.memberId}>
-                      <td className="font-display text-xl">
-                        {member ? <Link href={`/kncci/members/${member.id}`}>{member.name}</Link> : stand.memberId}
-                      </td>
-                      <td className="capitalize">{stand.sector}</td>
-                      <td>{stand.hall}</td>
-                      <td>{stand.contacts3Days ?? "—"}</td>
-                      <td>{member ? `Stage ${readinessStage(member)}` : "—"}</td>
-                    </tr>
-                  );
-                })}
-            </tbody>
+            {BANDS.map((band) => {
+              const rows = stands.filter((stand) => stand.distanceBand === band);
+              if (!rows.length) return null;
+              return (
+                <tbody key={band}>
+                  <tr className="band-table__group">
+                    <th colSpan={5}>{BAND_LABELS[band]}</th>
+                  </tr>
+                  {rows.map((stand) => {
+                    const member = state.members.find((item) => item.id === stand.memberId);
+                    return (
+                      <tr key={stand.memberId}>
+                        <td>{member ? <Link href={`/kncci/members/${member.id}`}>{member.name}</Link> : stand.memberId}</td>
+                        <td className="capitalize">{stand.sector}</td>
+                        <td>{stand.hall}</td>
+                        <td className="num">{stand.contacts3Days ?? "—"}</td>
+                        <td>{member ? `Stage ${readinessStage(member)}` : "—"}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              );
+            })}
           </table>
-        </section>
-      ))}
+        </div>
+      </PortalSection>
       <PortalSection title="Other floors" desc="Stands already assigned. Contacts are blank until the event has run.">
         <div className="table-wrap">
           <table className="obj-table">
@@ -136,7 +134,7 @@ export default function EventsPage() {
                         {stand.hall}
                         {stand.stand ? ` · ${stand.stand}` : ""}
                       </td>
-                      <td>{stand.distanceBand}</td>
+                      <td className="first-letter:uppercase">{stand.distanceBand}</td>
                       <td>{member ? `Stage ${readinessStage(member)}` : "—"}</td>
                     </tr>
                   );
@@ -145,6 +143,6 @@ export default function EventsPage() {
           </table>
         </div>
       </PortalSection>
-    </div>
+    </>
   );
 }

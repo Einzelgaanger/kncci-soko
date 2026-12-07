@@ -23,11 +23,15 @@ const STATUS_TEXT: Record<string, string> = {
   continuing: "Continuing",
   closed: "Closed",
   held: "Held",
+  open: "Open",
+  confirmed: "Confirmed",
+  resolved: "Resolved",
+  active: "Active",
 };
 
 function toneFor(status: string) {
-  if (status === "verified" || status === "introduced" || status === "continuing") return "lake";
-  if (status === "in_progress" || status === "submitted" || status === "reviewing" || status === "awaiting_member" || status === "requested") return "amber";
+  if (status === "verified" || status === "introduced" || status === "continuing" || status === "confirmed" || status === "resolved" || status === "active") return "lake";
+  if (status === "in_progress" || status === "submitted" || status === "reviewing" || status === "awaiting_member" || status === "requested" || status === "open") return "amber";
   if (status === "missing" || status === "expired" || status === "not_started") return "clay";
   return "ink";
 }

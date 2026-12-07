@@ -4,7 +4,7 @@ import Link from "next/link";
 import { PageHeader, PortalSection, StatCard } from "@/components/portal";
 import { placementBanner, bandSummary } from "@/lib/placement";
 import { readinessStage } from "@/lib/match";
-import { monthlyKg } from "@/lib/read";
+import { BAND_LABELS, displayEventName, monthlyKg, showDates } from "@/lib/read";
 import { useSoko } from "@/lib/store";
 
 export default function FloorPage() {
@@ -26,19 +26,19 @@ export default function FloorPage() {
         const sectors = [...new Set(rows.map((stand) => stand.sector))].sort();
         const bands = bandSummary(event.id, rows, state.members);
         return (
-          <PortalSection key={event.id} title={event.name} desc={`${event.dates} · ${event.venue} · ${rows.length} stands · ${sectors.length} sectors`}>
-            <p className="mb-3 text-sm text-muted">{placementBanner}</p>
-            <div className="mb-4 grid gap-2 sm:grid-cols-3">
+          <PortalSection key={event.id} title={displayEventName(event.name)} desc={`${showDates(event.dates)} · ${event.venue} · ${rows.length} ${rows.length === 1 ? "stand" : "stands"} · ${sectors.length} ${sectors.length === 1 ? "sector" : "sectors"}`}>
+            <p className="text-sm text-muted">{placementBanner}</p>
+            <div className="prop-grid">
               {bands.map((band) => (
                 <div key={band.band} className="prop">
-                  <span className="capitalize">{band.band}</span>
-                  <strong className="block text-sm">{band.sumText}</strong>
+                  <span>{BAND_LABELS[band.band] ?? band.band}</span>
+                  <strong>{band.sumText}</strong>
                 </div>
               ))}
             </div>
             <div className="table-wrap">
               <table className="obj-table">
-                <thead><tr><th>Stand</th><th>Business</th><th>Sector</th><th>Hall</th><th>Distance</th><th>kg</th><th>Stage</th><th>Contacts</th></tr></thead>
+                <thead><tr><th>Stand</th><th>Business</th><th>Sector</th><th>Hall</th><th>Distance</th><th className="num">kg / month</th><th className="num">Stage</th><th className="num">Contacts</th></tr></thead>
                 <tbody>
                   {rows.map((stand) => {
                     const member = state.members.find((item) => item.id === stand.memberId);
@@ -48,8 +48,8 @@ export default function FloorPage() {
                         <td>{member ? <Link href={`/market/business/${member.id}`}>{member.name}</Link> : stand.memberId}</td>
                         <td className="capitalize">{stand.sector}</td>
                         <td>{stand.hall}</td>
-                        <td>{stand.distanceBand}</td>
-                        <td className="num">{member ? monthlyKg(member).toLocaleString("en-GB") : "—"}</td>
+                        <td className="first-letter:uppercase">{stand.distanceBand}</td>
+                        <td className="num">{member && monthlyKg(member) ? monthlyKg(member).toLocaleString("en-GB") : "—"}</td>
                         <td className="num">{member ? readinessStage(member) : "—"}</td>
                         <td className="num">{stand.contacts3Days ?? "—"}</td>
                       </tr>

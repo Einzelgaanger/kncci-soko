@@ -172,16 +172,23 @@ export default function KncciHome() {
       {chamberWaiting.length ? (
         <PortalSection title="Waiting on you" desc="Requests the Chamber has not moved yet.">
           {chamberWaiting.map((item) => (
-            <p key={item.id}>
-              <WaitingOn label={waitingOn(item).label} mine /> {item.purpose} · {item.memberIds.length}{" "}
-              {item.memberIds.length === 1 ? "business" : "businesses"} · <Link href="/kncci/introductions">{item.id}</Link>
-            </p>
+            <Link key={item.id} href={`/kncci/introductions?id=${item.id}`} className="desk-row">
+              <span>
+                <strong>
+                  {pretty(item.purpose)} request · {partyOf(item.counterpartyId)}
+                </strong>
+                <span className="stat-detail">
+                  {item.memberIds.length} {item.memberIds.length === 1 ? "business" : "businesses"} named
+                </span>
+              </span>
+              <WaitingOn label={waitingOn(item).label} mine />
+            </Link>
           ))}
         </PortalSection>
       ) : null}
 
       <PortalSection title="Counties on the floor" desc="Risk bands reuse the place-test rules. Gold is a place problem. Hatch means not heard yet.">
-        <div style={{ padding: "0.75rem" }}>
+        <div>
           <KenyaMap
             points={points}
             mode="risk"
@@ -212,7 +219,7 @@ export default function KncciHome() {
                 key={row.issue}
                 label={pretty(row.issue)}
                 share={row.share}
-                detail={`${row.label} · ${countyCount} counties · place problem in ${placeCount}`}
+                detail={`${row.label} · ${countyCount} ${countyCount === 1 ? "county" : "counties"} · place problem in ${placeCount}`}
                 color={ISSUE_HUE[row.issue] ?? "#1A2420"}
                 onClick={() => {
                   window.location.href = `/kncci/hearing?tab=place&issue=${row.issue}`;
@@ -268,7 +275,7 @@ export default function KncciHome() {
                   <span>
                     <strong className="capitalize">{row.family}</strong>
                     <span className="stat-detail">
-                      {row.asks} asks · {row.askedKg.toLocaleString("en-GB")} asked · {row.supplyKg.toLocaleString("en-GB")} published · strict {row.strictMet}/{row.asks} · relaxed {row.relaxedMet}/{row.asks}
+                      {row.asks} {row.asks === 1 ? "ask" : "asks"} · {row.askedKg.toLocaleString("en-GB")} asked · {row.supplyKg.toLocaleString("en-GB")} published · strict {row.strictMet}/{row.asks} · relaxed {row.relaxedMet}/{row.asks}
                       {row.topBlocker ? ` · ${row.topBlocker.certificate} verified on ${row.topBlocker.verifiedHolders}` : ""}
                     </span>
                   </span>
@@ -339,15 +346,13 @@ export default function KncciHome() {
             places.slice(0, 6).map((row) => {
               const cell = overall.cells.find((c) => c.countyId === row.countyId && c.issue === row.issue);
               return (
-                <div key={`${row.countyId}-${row.issue}`} className="mt-2">
-                  <RuleCard
-                    title={`${row.countyName} · ${pretty(row.issue)}${cell ? ` · ${RISK_LABELS[cell.band].place}` : ""}`}
-                    rules={row.rules.map((rule) => ({ label: rule.label, met: rule.pass, detail: rule.detail }))}
-                  />
-                  <Link href={`/kncci/hearing?tab=place&county=${row.countyId}`} className="text-sm underline">
-                    Open hearing
-                  </Link>
-                </div>
+                <RuleCard
+                  key={`${row.countyId}-${row.issue}`}
+                  title={`${row.countyName} · ${pretty(row.issue)}${cell ? ` · ${RISK_LABELS[cell.band].place}` : ""}`}
+                  rules={row.rules.map((rule) => ({ label: rule.label, met: rule.pass, detail: rule.detail }))}
+                  href={`/kncci/hearing?tab=place&county=${row.countyId}`}
+                  action="Open hearing"
+                />
               );
             })
           )}

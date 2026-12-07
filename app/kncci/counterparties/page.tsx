@@ -139,11 +139,19 @@ export default function CounterpartiesPage() {
         {listed.rows.map((party) => {
           const asks = state.requirements.filter((item) => item.counterpartyId === party.id);
           return (
-            <div key={party.id} className="mt-6">
-              <h3 className="font-display text-xl">{party.org}</h3>
-              <p className="meta">
-                {party.name} · {party.country} · {party.type} · {party.cleared ? "cleared" : "not cleared"} · {actionsFor(party.id)} recorded actions
-              </p>
+            <article key={party.id} className="party-card">
+              <header className="party-card__head">
+                <div>
+                  <h3>{party.org}</h3>
+                  <p>
+                    {party.name} · {party.country} · {actionsFor(party.id)} recorded {actionsFor(party.id) === 1 ? "action" : "actions"}
+                  </p>
+                </div>
+                <span className="flex flex-wrap gap-1.5">
+                  <span className="chip chip-ink capitalize">{party.type}</span>
+                  <span className={party.cleared ? "chip chip-lake" : "chip chip-amber"}>{party.cleared ? "Cleared" : "Not cleared"}</span>
+                </span>
+              </header>
               <div className="prop-grid wide">
                 <div className="prop">
                   <span>Region</span>
@@ -151,7 +159,7 @@ export default function CounterpartiesPage() {
                 </div>
                 <div className="prop">
                   <span>Organisation type</span>
-                  <strong>{party.orgType}</strong>
+                  <strong className="capitalize">{party.orgType}</strong>
                 </div>
                 <div className="prop">
                   <span>Record</span>
@@ -169,7 +177,7 @@ export default function CounterpartiesPage() {
                   <div className="prop">
                     <span>Expertise</span>
                     <strong>
-                      {party.expertise.join(", ")} · {party.hoursPerMonth ?? 0} h / month
+                      {party.expertise.map((item) => item.replaceAll("_", " ")).join(", ")} · {party.hoursPerMonth ?? 0} h / month
                     </strong>
                   </div>
                 ) : null}
@@ -179,18 +187,22 @@ export default function CounterpartiesPage() {
                 const ranked = rankFor(published, ask);
                 const cover = coverage(state.members, ask);
                 return (
-                  <div key={ask.id}>
+                  <div key={ask.id} className="party-card__ask">
                     <article className="evidence">
                       <p className="meta">
-                        {ask.id} · {ask.status} · {ask.market} · {ask.monthlyVolume.toLocaleString("en-GB")} {ask.unit}
+                        Requirement {ask.id} · {ask.status} · {ask.market} · {ask.monthlyVolume.toLocaleString("en-GB")} {ask.unit}
                       </p>
-                      <p>{ask.text}</p>
-                      <p className="meta">
-                        Strict coverage {cover.strict.pct}% ({cover.strict.total.toLocaleString("en-GB")} {ask.unit}). Relaxed {cover.relaxed.pct}% (
-                        {cover.relaxed.total.toLocaleString("en-GB")} {ask.unit}).
-                      </p>
+                      <p className="party-card__ask-text">{ask.text}</p>
+                      <div className="coverage-pair">
+                        <span>
+                          <strong>{cover.strict.pct}%</strong> strict coverage · {cover.strict.total.toLocaleString("en-GB")} {ask.unit}
+                        </span>
+                        <span>
+                          <strong>{cover.relaxed.pct}%</strong> relaxed · {cover.relaxed.total.toLocaleString("en-GB")} {ask.unit}
+                        </span>
+                      </div>
                       <p>{cover.sentence}</p>
-                      <Blockers requirementId={ask.id} />
+                      <Blockers requirementId={ask.id} heading="What blocks this ask" />
                     </article>
                     <div className="table-wrap">
                       <table className="obj-table">
@@ -221,7 +233,7 @@ export default function CounterpartiesPage() {
                   </div>
                 );
               })}
-            </div>
+            </article>
           );
         })}
         <Pager page={listed.page} pageSize={listed.pageSize} total={listed.total} onPage={setPage} />

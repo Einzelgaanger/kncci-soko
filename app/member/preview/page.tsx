@@ -33,40 +33,29 @@ function Preview() {
         <BusinessFilePreview memberId={member.id} mode="after" requirement={requirement} frameTitle="After the Chamber introduces you" />
       ) : null}
       {tab === "fit" && member && requirement && party ? (
-        <PortalSection title={`${partyLabel(party, requirement.productFamily)} · ${requirement.monthlyVolume.toLocaleString("en-GB")} ${requirement.unit}`} desc={mine ? `You rank ${place + 1} of ${ranked.length}. Score ${mine.score}. ${mine.gated ? "The export introduction is closed." : "The export introduction is open."}` : "This ask does not score your file."}>
-          {mine ? <ScoreParts parts={mine.parts} score={mine.score} /> : null}
-          <div className="mt-3 flex flex-wrap gap-1" aria-label="Rank strip">
-            {ranked.slice(0, 12).map((row, index) => (
-              <span
-                key={row.member.id}
-                title={`Rank ${index + 1}`}
-                style={{
-                  width: 10,
-                  height: 10,
-                  borderRadius: 999,
-                  background: row.member.id === member.id ? "#D3F36B" : "#0E1F1A",
-                  opacity: row.member.id === member.id ? 1 : 0.35,
-                }}
-              />
-            ))}
-          </div>
-          <div className="table-wrap mt-4">
+        <PortalSection title={`${partyLabel(party, requirement.productFamily)} · ${requirement.monthlyVolume.toLocaleString("en-GB")} ${requirement.unit} a month`} desc={mine ? `You rank ${place + 1} of ${ranked.length} with a score of ${mine.score}. ${mine.gated ? "The export introduction is closed." : "The export introduction is open."}` : "This ask does not score your file."}>
+          <div className="table-wrap">
             <table className="obj-table">
-              <thead><tr><th>Rank</th><th>Business</th><th>Score</th><th>kg</th><th>You</th></tr></thead>
+              <thead><tr><th>Rank</th><th>Business</th><th className="num">Score</th><th className="num">kg / month</th></tr></thead>
               <tbody>
                 {ranked.slice(0, 8).map((row, index) => (
-                  <tr key={row.member.id}>
+                  <tr key={row.member.id} className={row.member.id === member.id ? "is-you" : undefined}>
                     <td className="num">{index + 1}</td>
-                    <td>{row.member.id === member.id ? row.member.name : "Another published business"}</td>
+                    <td>{row.member.id === member.id ? `${row.member.name} (you)` : "Another published business"}</td>
                     <td className="num">{row.score}</td>
                     <td className="num">{monthlyKg(row.member).toLocaleString("en-GB")}</td>
-                    <td>{row.member.id === member.id ? "Yes" : ""}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          {mine ? <ul className="pad-note">{mine.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul> : null}
+          {mine ? (
+            <div className="evidence">
+              <p className="rule-card__title">How your score adds up</p>
+              <ScoreParts parts={mine.parts} score={mine.score} />
+              <ul className="demand-fit__reasons">{mine.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
+            </div>
+          ) : null}
         </PortalSection>
       ) : null}
       {tab === "fit" && !requirement ? <p className="pad-note">No active requirement in your sector.</p> : null}
