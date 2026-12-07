@@ -1,0 +1,21 @@
+/** One question the Chamber asks before a code is counted. */
+export const CODEBOOK: Record<string, string> = {
+  roads: "Is the speaker unable to move goods because of a road?",
+  power: "Is the stated problem a power cut, rather than what the cut then spoils?",
+  water: "Is water the thing that stops the work?",
+  refrigeration: "Is the cold chain itself the problem the speaker names?",
+  storage: "Is the speaker short of a place to keep the goods?",
+  certification: "Is a certificate the thing a buyer is asking for?",
+  export_documents: "Is an export paper, other than a certificate, the blocker?",
+  finance: "Is the speaker asking for money or credit to do the work?",
+  prices: "Is the price, not the road or the paper, what they name?",
+  visibility: "Does the speaker say buyers cannot find them?",
+  packaging: "Is the pack the thing that fails?",
+  skills: "Is a missing skill the thing they name?",
+  security: "Is theft or safety the thing they name?",
+  weather: "Does weather close a road? If it does, the code stays roads.",
+  market_information: "Is the speaker missing a price or a buyer they could have known?",
+  spoilage: "Is spoilage the consequence of another problem already named in the note?",
+  collaboration: "Is the speaker asking to work with another business?",
+  mentor: "Is the speaker asking the Chamber for a person, not a buyer?",
+};

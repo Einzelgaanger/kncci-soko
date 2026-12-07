@@ -1,11 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import { ArrowDownIcon, ArrowRightIcon } from "lucide-react";
 import { Glow, PhotoHero, SiteFooter, SiteNav } from "@/components/site";
+import { useSoko } from "@/lib/store";
 
 export default function ContactPage() {
+  return <Suspense><ContactForm /></Suspense>;
+}
+
+function ContactForm() {
   const [sent, setSent] = useState(false);
+  const { submitEnquiry } = useSoko();
+  const businessId = useSearchParams().get("business") ?? undefined;
   return (
     <>
       <a className="skip" href="#main">Skip to main content</a>
@@ -19,6 +27,13 @@ export default function ContactPage() {
             className="card p-6! md:p-8!"
             onSubmit={(event) => {
               event.preventDefault();
+              const form = new FormData(event.currentTarget);
+              submitEnquiry({
+                name: String(form.get("name") ?? ""),
+                email: String(form.get("email") ?? ""),
+                note: String(form.get("note") ?? ""),
+                businessId,
+              });
               setSent(true);
             }}
           >

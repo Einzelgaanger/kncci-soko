@@ -7,14 +7,17 @@ import { ArrowLeftIcon } from "lucide-react";
 import { StatusChip, Tabs } from "@/components/chrome";
 import { Breadcrumbs } from "@/components/civic";
 import { Glow, SiteFooter, SiteNav } from "@/components/site";
+import { CountyPanel } from "@/components/portal";
+import { eventPhase } from "@/lib/access";
 import { countyOf } from "@/lib/hearing";
+import { placePath } from "@/lib/read";
 import { useSoko } from "@/lib/store";
 
 function BusinessFile() {
   const params = useParams<{ id: string }>();
   const search = useSearchParams();
   const tab = search.get("tab") ?? "offer";
-  const { state } = useSoko();
+  const { state, user } = useSoko();
   const member = state.members.find((item) => item.id === params.id);
   if (!member || !member.published) {
     return (
@@ -41,7 +44,11 @@ function BusinessFile() {
         <span className="eyebrow-rule mt-3" aria-hidden />
         <h1 className="gradient-ink mt-5 text-4xl font-semibold md:text-5xl">{member.name}</h1>
         <p className="mt-3 text-lg text-sage">{place?.name}{county ? `, ${county.name}` : ""}{volume ? ` · about ${volume.toLocaleString("en-GB")} kg a month` : ""}</p>
-        <p className="mt-4 max-w-2xl text-slate-700">This is the public file. It shows the offer, the place, and the status of each document. To be introduced to this business, sign in as a buyer and request an introduction through the Kenya National Chamber of Commerce and Industry. The phone number and email stay with the Chamber until that introduction is made.</p>
+        <p className="mt-4 max-w-2xl text-slate-700">This is the public file. It shows the offer, the place, and the status of each document. The phone number and email stay with the Chamber until an introduction is made.</p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Link className="btn-pill" href={user && (user.role === "buyer" || user.role === "investor" || user.role === "partner") ? `/market/business/${member.id}` : `/signin?next=/market/business/${member.id}`}>Ask the Chamber about this business</Link>
+          <Link className="btn-pill btn-pill--ghost" href={`/contact?business=${member.id}`}>No account? Write to the Chamber</Link>
+        </div>
         <Tabs current={tab} tabs={[{ id: "offer", label: "Offer" }, { id: "documents", label: "Documents" }, { id: "place", label: "Place" }, { id: "events", label: "Events" }]} />
         <div className="mt-6">
           {tab === "offer" ? (
@@ -67,7 +74,22 @@ function BusinessFile() {
               ))}
             </ul>
           ) : null}
-          {tab === "place" ? <p className="card text-2xl font-semibold">{place?.name}, {county?.name}</p> : null}
+          {tab === "place" ? (
+            <div className="card">
+              <CountyPanel
+                path={placePath(member.placeId, state.gazetteer)}
+                peers={state.members.filter((item) => item.published && !item.held && item.id !== member.id && countyOf(item.placeId, state.gazetteer) === countyOf(member.placeId, state.gazetteer)).length}
+                note={
+                  <p className="mt-3 text-sm text-sage">
+                    {[...new Set(state.members.filter((item) => item.published && !item.held && countyOf(item.placeId, state.gazetteer) === countyOf(member.placeId, state.gazetteer)).map((item) => item.sector))].sort().map((sec) => {
+                      const n = state.members.filter((item) => item.published && !item.held && countyOf(item.placeId, state.gazetteer) === countyOf(member.placeId, state.gazetteer) && item.sector === sec).length;
+                      return `${n} in ${sec}`;
+                    }).join(" · ") || "No other published file in this county yet."}
+                  </p>
+                }
+              />
+            </div>
+          ) : null}
           {tab === "events" ? (
             <ul className="directory">
               {state.stands.filter((stand) => stand.memberId === member.id).map((stand) => {
@@ -76,7 +98,7 @@ function BusinessFile() {
                   <li key={stand.eventId} className="directory-row">
                     <span className="directory-main">
                       <span className="biz-name">{event?.name}</span>
-                      <span className="mt-0.5 block text-sm capitalize text-sage">Hall {stand.hall} · {stand.distanceBand} of the entrance</span>
+                      <span className="mt-0.5 block text-sm capitalize text-sage">{event && eventPhase(event.dates) === "past" ? "A past engagement" : `Hall ${stand.hall}${stand.stand ? ` · booth ${stand.stand}` : ""}`}</span>
                     </span>
                   </li>
                 );

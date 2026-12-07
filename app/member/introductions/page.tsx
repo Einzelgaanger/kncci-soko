@@ -1,8 +1,11 @@
 "use client";
 
-import { canSeeCounterparty, partyLabel } from "@/lib/access";
+import { useState } from "react";
+import { contactOpen, partyLabel } from "@/lib/access";
 import { Steps } from "@/components/civic";
+import { EmptyShell, NextActor, PageHeader, PortalSection, StatCard } from "@/components/portal";
 import { useSoko } from "@/lib/store";
+import type { IntroRequest } from "@/lib/types";
 
 const FLOW = ["Requested", "Reviewing", "Awaiting member", "Introduced"];
 
@@ -15,30 +18,67 @@ function stepFor(status: string) {
 }
 
 export default function MemberIntroductions() {
-  const { state, user, acceptIntro } = useSoko();
+  const { state, user, acceptIntro, declineIntro, reportOutcome } = useSoko();
+  const [reason, setReason] = useState<NonNullable<IntroRequest["memberDeclined"]>[string]["reason"]>("timing");
   const mine = state.introRequests.filter((item) => item.memberIds.includes(user?.memberId ?? ""));
+  const waiting = mine.filter((item) => item.status === "awaiting_member" && user?.memberId && !item.memberAccepted?.[user.memberId] && !item.memberDeclined?.[user.memberId]);
   return (
-    <div>
-      <h1 className="font-display text-4xl">Introductions</h1>
-      <ul className="mt-4 space-y-4">
-        {mine.length === 0 ? <li className="text-sm text-muted">None yet.</li> : null}
+    <>
+      <PageHeader title="Introductions" subtitle="The Chamber holds the request until you accept. The other party’s name opens only after the introduction is made." />
+      <div className="portal-metrics">
+        <StatCard label="Linked to you" value={mine.length} />
+        <StatCard label="Waiting on you" value={waiting.length} tone="gold" />
+        <StatCard label="Name open" value={mine.filter((item) => user?.memberId && contactOpen(item, user.memberId)).length} />
+        <StatCard label="Closed" value={mine.filter((item) => item.status === "closed").length} />
+      </div>
+      <PortalSection title="Requests" desc="Accepting does not start a negotiation on this site.">
+        {mine.length === 0 ? (
+          <EmptyShell
+            structure={<Steps steps={FLOW} current={0} />}
+            next={<>Keep the public file current on <NextActor href="/member/offerings">Offerings</NextActor>.</>}
+            context={`${state.introRequests.length} requests on the Chamber floor`}
+          />
+        ) : null}
         {mine.map((intro) => {
           const party = state.counterparties.find((item) => item.id === intro.counterpartyId);
-          const open = canSeeCounterparty(intro);
+          const peer = intro.counterpartyId === "chamber" ? state.members.find((member) => intro.memberIds.includes(member.id) && member.id !== user?.memberId) : null;
+          const peerOpen = !!peer && intro.memberIds.every((id) => contactOpen(intro, id));
+          const open = user?.memberId ? contactOpen(intro, user.memberId) : false;
           const accepted = user?.memberId ? intro.memberAccepted?.[user.memberId] : false;
+          const declined = user?.memberId ? intro.memberDeclined?.[user.memberId] : undefined;
+          const requirement = state.requirements.find((item) => item.id === intro.requirementId);
+          const shown = intro.status === "requested" || intro.status === "reviewing" ? "The Chamber is still reviewing this request." : (intro.messageToMember || "The Chamber has not written a message yet.");
           return (
-            <li key={intro.id} className="border-t border-line py-4">
-              <p className="font-bold">{open && party ? `${party.name}, ${party.org}` : party ? partyLabel(party) : "A counterparty"}</p>
+            <article key={intro.id} className="evidence">
+              <p className="font-bold">{peer ? (peerOpen ? peer.name : "Another Chamber member") : open && party ? `${party.name}, ${party.org}` : party ? partyLabel(party, requirement?.productFamily) : "A counterparty"}</p>
               <Steps steps={FLOW} current={stepFor(intro.status)} />
-              <p className="text-sm text-muted">{intro.status.replaceAll("_", " ")} · {intro.message}</p>
-              {intro.status === "awaiting_member" && !accepted ? (
-                <button className="mt-3 btn-pill btn-pill--sm" onClick={() => acceptIntro(intro.id)}>Accept the introduction</button>
+              <p className="meta">{intro.status.replaceAll("_", " ")} · {intro.purpose}{requirement ? ` · ${requirement.monthlyVolume.toLocaleString("en-GB")} ${requirement.unit} ${requirement.productFamily}` : ""}</p>
+              <p>{shown}</p>
+              <p>{declined ? "You declined." : accepted ? "You have accepted. The Chamber completes the introduction." : "You have not accepted."} {open && party?.contact ? ` Contact: ${party.contact}` : " Their contact stays closed."}</p>
+              {intro.status === "awaiting_member" && !accepted && !declined ? (
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <button className="btn-pill btn-pill--sm" onClick={() => acceptIntro(intro.id)}>Accept the introduction</button>
+                  <select className="find" value={reason} onChange={(event) => setReason(event.target.value as typeof reason)} aria-label="Reason for declining">
+                    <option value="timing">Timing</option>
+                    <option value="capacity">Capacity</option>
+                    <option value="terms">Terms</option>
+                    <option value="not_my_product">Not my product</option>
+                    <option value="other">Other</option>
+                  </select>
+                  <button className="btn-pill btn-pill--ghost btn-pill--sm" onClick={() => declineIntro(intro.id, reason)}>Decline</button>
+                </div>
               ) : null}
-              {open ? <p className="mt-2 text-sm">Continue directly. KNCCI keeps the status only.</p> : null}
-            </li>
+              {open ? (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button className="btn-pill btn-pill--ghost btn-pill--sm" type="button" onClick={() => reportOutcome(intro.id, "talking")}>Still talking</button>
+                  <button className="btn-pill btn-pill--ghost btn-pill--sm" type="button" onClick={() => reportOutcome(intro.id, "trade_started")}>Trade started</button>
+                  <button className="btn-pill btn-pill--ghost btn-pill--sm" type="button" onClick={() => reportOutcome(intro.id, "not_going_ahead")}>Not going ahead</button>
+                </div>
+              ) : null}
+            </article>
           );
         })}
-      </ul>
-    </div>
+      </PortalSection>
+    </>
   );
 }

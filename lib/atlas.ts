@@ -8,6 +8,7 @@ export interface IssueCell {
   share: number;
   numerIds: string[];
   label: string;
+  industries?: string[];
 }
 
 export interface AtlasRow {
@@ -58,7 +59,28 @@ export function issueIndex(sections: Section[]) {
 function cellFor(sections: Section[], issue: string, denom: Set<string>, filter?: (section: Section) => boolean): IssueCell {
   const hit = filter ? issueSpeakers(sections, issue, filter) : issueSpeakers(sections, issue);
   const row = fraction(hit, denom);
-  return { issue, n: row.n, N: row.N, share: row.N ? row.n / row.N : 0, numerIds: row.numerIds, label: row.label };
+  const industries = [
+    ...new Set(
+      sections
+        .filter(
+          (section) =>
+            section.type === "complaint" &&
+            section.issue === issue &&
+            hit.has(section.speakerId) &&
+            (!filter || filter(section)),
+        )
+        .map((section) => section.industry),
+    ),
+  ].sort();
+  return {
+    issue,
+    n: row.n,
+    N: row.N,
+    share: row.N ? row.n / row.N : 0,
+    numerIds: row.numerIds,
+    label: row.label,
+    industries,
+  };
 }
 
 export function countyRows(sections: Section[], gazetteer: Place[], issues: string[]): AtlasRow[] {

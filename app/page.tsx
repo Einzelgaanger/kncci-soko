@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowDownIcon, ArrowRightIcon } from "lucide-react";
+import { FloorPulse } from "@/components/floor-pulse";
 import { HowSteps } from "@/components/how-steps";
 import { Glow, PhotoHero, SectionTitle, SiteFooter, SiteNav } from "@/components/site";
 import { ButtonWithIcon } from "@/components/ui/button-with-icon";
@@ -59,6 +60,7 @@ export default function HomePage() {
             How it works <ArrowDownIcon aria-hidden />
           </a>
         </PhotoHero>
+        <FloorPulse />
 
         {/* Why this floor exists — the template's "What we do" two-column block */}
         <section className="relative isolate overflow-hidden px-4 py-24 md:py-32">

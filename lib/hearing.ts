@@ -72,6 +72,11 @@ export function dominantIssue(sections: Section[], slice: (section: Section) => 
   return { issues, count: best };
 }
 
+/** Place-test thresholds. Bands in lib/risk.ts reuse these; placeTest itself is unchanged. */
+export const PLACE_MIN_SPEAKERS = 3;
+export const PLACE_MIN_INDUSTRIES = 2;
+export const PLACE_MIN_SHARE = 0.5;
+
 export function placeTest(
   sections: Section[],
   gazetteer: Place[],
@@ -83,7 +88,7 @@ export function placeTest(
   const industries = new Set(
     sections.filter((section) => section.type === "complaint" && section.issue === issue && inCounty(section, countyId, gazetteer)).map((section) => section.industry),
   );
-  return hit.size >= 3 && industries.size >= 2 && placeSpeakers.size > 0 && hit.size / placeSpeakers.size >= 0.5;
+  return hit.size >= PLACE_MIN_SPEAKERS && industries.size >= PLACE_MIN_INDUSTRIES && placeSpeakers.size > 0 && hit.size / placeSpeakers.size >= PLACE_MIN_SHARE;
 }
 
 export function hearingReport(sections: Section[], gazetteer: Place[]) {

@@ -4,23 +4,29 @@
   "private": true,
   "description": "Soko, a KNCCI digital marketplace demonstration for members, buyers, investors, partners and the secretariat.",
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --turbopack",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "floor:build": "node scripts/floor/build.mjs",
+    "test": "tsx --test lib/__tests__/*.test.ts"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "leaflet": "^1.9.4",
     "lenis": "^1.3.29",
     "lucide-react": "^1.75.0",
     "next": "^15.5.4",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
+    "react-leaflet": "^5.0.0",
     "tailwind-merge": "^3.7.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.13",
+    "@types/geojson": "^7946.0.16",
+    "@types/leaflet": "^1.9.23",
     "@types/node": "^22.18.6",
     "@types/react": "^19.1.13",
     "@types/react-dom": "^19.1.9",

@@ -1,10 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { countyRows, corpusShape, industryRows, issueIndex, localityRows, marketRows, placeReadings, type AtlasRow, type IssueCell } from "@/lib/atlas";
+import { countyRows, corpusShape, industryRows, issueIndex, localityRows, marketRows, placeReadings } from "@/lib/atlas";
 import { ISSUE_HUE } from "@/components/chrome";
+import { BandLegend } from "@/components/viz/band-legend";
+import { Matrix } from "@/components/viz/matrix";
 import { countyOf } from "@/lib/hearing";
+import { countyRisk } from "@/lib/risk";
 import { coverage, rankFor } from "@/lib/match";
+import { partyLabel } from "@/lib/access";
 import { useSoko } from "@/lib/store";
 
 function pretty(value: string) {
@@ -21,6 +25,7 @@ export function AtlasView({ focus = "all" }: { focus?: "all" | "county" }) {
   const markets = useMemo(() => marketRows(state.sections, issues), [state.sections, issues]);
   const readings = useMemo(() => placeReadings(state.sections, state.gazetteer), [state.sections, state.gazetteer]);
   const shape = useMemo(() => corpusShape(state.sections), [state.sections]);
+  const risk = useMemo(() => countyRisk(state.sections, state.gazetteer, state.members), [state.sections, state.gazetteer, state.members]);
   const [open, setOpen] = useState<{ title: string; ids: string[] } | null>(null);
   const [countyId, setCountyId] = useState(readings[0]?.countyId ?? "baringo");
   const places = useMemo(() => localityRows(state.sections, state.gazetteer, countyId, issues), [state.sections, state.gazetteer, countyId, issues]);
@@ -90,12 +95,18 @@ export function AtlasView({ focus = "all" }: { focus?: "all" | "county" }) {
         </div>
       </section>
 
-      <Matrix
-        title="County by issue"
-        note="The complaint sits in the county. The denominator is every speaker heard there."
-        rows={counties}
-        onCell={(row, cell) => reveal(`${row.label} · ${pretty(cell.issue)} · ${cell.label}`, cell.numerIds)}
-      />
+      <div className="mt-8 flex flex-wrap gap-6 lg:items-start">
+        <div className="min-w-0 flex-1">
+          <Matrix
+            title="County by issue"
+            note="The complaint sits in the county. The denominator is every speaker heard there."
+            rows={counties}
+            bands
+            onCell={(row, cell) => reveal(`${row.label} · ${pretty(cell.issue)} · ${cell.label}`, cell.numerIds)}
+          />
+        </div>
+        <BandLegend counts={risk.bandCounts} kind="place" />
+      </div>
 
       {focus === "all" ? (
         <>
@@ -133,13 +144,15 @@ export function AtlasView({ focus = "all" }: { focus?: "all" | "county" }) {
               </div>
             </div>
             <p className="mt-2 text-sm text-muted">Same issue, split to the place named in the section. Kabarnet can move without the rest of Baringo moving with it.</p>
-            <Matrix rows={places} onCell={(row, cell) => reveal(`${row.label} · ${pretty(cell.issue)} · ${cell.label}`, cell.numerIds)} />
+            <Matrix rows={places} bands onCell={(row, cell) => reveal(`${row.label} · ${pretty(cell.issue)} · ${cell.label}`, cell.numerIds)} />
           </section>
 
           <Matrix
             title="Industry by issue"
             note="The complaint is labelled with the industry heard in the speech. A beekeeper filed under another sector still sits here when the section says honey."
             rows={industries}
+            bands
+            kind="industry"
             onCell={(row, cell) => reveal(`${pretty(row.label)} · ${pretty(cell.issue)} · ${cell.label}`, cell.numerIds)}
           />
 
@@ -147,6 +160,7 @@ export function AtlasView({ focus = "all" }: { focus?: "all" | "county" }) {
             title="Market joined to the issue"
             note="A speaker is in this row when any section names the market. The issue can sit on a different section of the same note. That is the domestic-roads rule, applied to every market."
             rows={markets}
+            bands
             onCell={(row, cell) => reveal(`${pretty(row.label)} · ${pretty(cell.issue)} · ${cell.label}`, cell.numerIds)}
           />
 
@@ -167,48 +181,8 @@ export function AtlasView({ focus = "all" }: { focus?: "all" | "county" }) {
   );
 }
 
-function Matrix({ title, note, rows, onCell }: { title?: string; note?: string; rows: AtlasRow[]; onCell: (row: AtlasRow, cell: IssueCell) => void }) {
-  const issues = rows[0]?.cells.map((cell) => cell.issue) ?? [];
-  if (!rows.length) return null;
-  return (
-    <section className="mt-12">
-      {title ? <h2 className="text-3xl">{title}</h2> : null}
-      {note ? <p className="mt-2 max-w-2xl text-sm text-muted">{note}</p> : null}
-      <div className="matrix-scroll mt-4">
-        <table className="matrix">
-          <thead>
-            <tr>
-              <th>Slice</th>
-              {issues.map((issue) => <th key={issue} className="capitalize">{pretty(issue)}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.id}>
-                <th>
-                  <span className="row-name capitalize">{row.label}</span>
-                  <span className="row-n">{row.speakerIds.length} speakers</span>
-                </th>
-                {row.cells.map((cell) => (
-                  <td key={cell.issue}>
-                    <button className="cell-btn" data-hot={cell.n > 0} onClick={() => onCell(row, cell)}>
-                      <span className={cell.n ? "cell-n" : "cell-n is-zero"}>{cell.n}</span>
-                      <span className="cell-d">of {cell.N}</span>
-                      <span className="cell-bar" style={{ width: `${Math.round(cell.share * 100)}%`, background: ISSUE_HUE[cell.issue] ?? "#1A2420" }} />
-                    </button>
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  );
-}
-
 function Supply() {
-  const { state } = useSoko();
+  const { state, user } = useSoko();
   const active = state.requirements.filter((item) => item.status === "active");
   return (
     <section className="mt-14">
@@ -221,7 +195,7 @@ function Supply() {
           const party = state.counterparties.find((item) => item.id === requirement.counterpartyId);
           return (
             <article key={requirement.id}>
-              <p className="kicker">{party?.org ?? requirement.counterpartyId} · {requirement.market} · {requirement.monthlyVolume.toLocaleString("en-GB")} {requirement.unit}</p>
+              <p className="kicker">{user?.role === "kncci_county" && party ? partyLabel(party, requirement.productFamily) : (party?.org ?? requirement.counterpartyId)} · {requirement.market} · {requirement.monthlyVolume.toLocaleString("en-GB")} {requirement.unit}</p>
               <h3 className="mt-1 max-w-3xl font-display text-2xl leading-snug">{requirement.text}</h3>
               <div className="mt-4 max-w-xl">
                 <Meter label="Strict" pct={cover.strict.pct} detail={`${cover.strict.total.toLocaleString("en-GB")} ${requirement.unit} · ${cover.strict.names.join(", ") || "none verified"}`} />

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "seed": 20261204,
+  "scale": 0.05,
+  "generatedAt": "2026-12-04T09:02:15.867Z",
+  "counts": {
+    "members": 5000,
+    "published": 3132,
+    "buyers": 125,
+    "investors": 225,
+    "partners": 20,
+    "intros": 600,
+    "sections": 435,
+    "recordings": 414,
+    "counties": 47
+  }
+}

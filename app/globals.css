@@ -71,6 +71,10 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  :root { --animate-ken-burns: none; }
+}
+
 /* ———————————————————————————— base ———————————————————————————— */
 @layer base {
   html.lenis,
@@ -283,19 +287,23 @@
   }
   .tabbar::-webkit-scrollbar { display: none; }
   .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
     flex: 0 0 auto;
     border: 0;
     border-radius: 999px;
     background: transparent;
-    padding: 0.5rem 1rem;
+    padding: 0.5rem 0.9rem;
     font-size: 0.875rem;
     font-weight: 500;
     color: var(--color-sage);
     white-space: nowrap;
     transition: color 0.2s ease, background-color 0.2s ease;
   }
+  .tab .glyph { width: 0.95rem; height: 0.95rem; }
   .tab:hover { color: var(--color-forest); background: rgba(255, 255, 255, 0.7); }
-  .tab.is-on { background-image: linear-gradient(to right, var(--color-forest), var(--color-leaf)); color: #fff; }
+  .tab.is-on { background-image: linear-gradient(100deg, #0e1f1a, #1d6f93 62%, #2f7a45); color: #fff; box-shadow: 0 8px 18px -10px rgba(29, 111, 147, 0.85); }
 
   /* —— Status chips —— */
   .chip {

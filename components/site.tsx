@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MenuIcon, XIcon } from "lucide-react";
+import { Glyph } from "@/components/glyphs";
 import { SokoMark } from "@/components/mark";
 import { ButtonWithIcon } from "@/components/ui/button-with-icon";
 import { cn } from "@/lib/utils";
@@ -94,10 +95,11 @@ export function SiteNav() {
                 aria-current={pathname === href ? "page" : undefined}
                 style={{ color: ink }}
                 className={cn(
-                  "rounded-full px-3.5 py-2 text-[15px] font-semibold underline-offset-8 transition-[color,opacity] duration-300 hover:opacity-70",
+                  "inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[15px] font-semibold underline-offset-8 transition-[color,opacity] duration-300 hover:opacity-70",
                   pathname === href && "underline decoration-lime-2 decoration-2",
                 )}
               >
+                <Glyph name={label} />
                 {label}
               </Link>
             ))}
@@ -123,7 +125,8 @@ export function SiteNav() {
         )}
       >
         {LINKS.map(([href, label]) => (
-          <Link key={href} href={href} className="text-forest transition hover:text-leaf" onClick={() => setOpen(false)}>
+          <Link key={href} href={href} className="inline-flex items-center gap-2 text-forest transition hover:text-leaf" onClick={() => setOpen(false)}>
+            <Glyph name={label} />
             {label}
           </Link>
         ))}

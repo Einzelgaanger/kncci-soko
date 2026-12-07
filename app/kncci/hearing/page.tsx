@@ -1,154 +1,461 @@
 "use client";
 
-import Link from "next/link";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { FractionButton, ISSUE_HUE, SpanPlayer, Tabs } from "@/components/chrome";
-import { AtlasView } from "@/components/brief";
-import { complaintSpeakers, countyOf, dominantIssue, fraction, hearingReport, inCounty, placeTest, speakers } from "@/lib/hearing";
-import { offeredVolume } from "@/lib/match";
+import { SpanPlayer, Tabs } from "@/components/chrome";
+import { MemberEvidence } from "@/components/evidence";
+import { KenyaMap, type MapPoint } from "@/components/kenya-map";
+import { EmptyShell, Funnel, PageHeader, RuleCard } from "@/components/portal";
+import { CorpusStrip, Matrix } from "@/components/viz/matrix";
+import { ShareText } from "@/components/viz/band-legend";
+import { corpusShape, industryRows, localityRows, marketRows, placeReadings } from "@/lib/atlas";
+import { partyNameFor, viewerOf } from "@/lib/access";
+import { assembleBriefing, marketCallouts } from "@/lib/briefing";
+import { CODEBOOK } from "@/lib/codebook";
+import { countyOf, inCounty, speakers } from "@/lib/hearing";
+import { rankFor } from "@/lib/match";
+import { countyRisk, formatShare, industryReadings, RISK_LABELS, type RiskBand } from "@/lib/risk";
 import { useSoko } from "@/lib/store";
 
-const TABS = ["map", "industry", "place", "market", "sections", "disagreements", "beside-demand", "relations", "movement", "review", "briefing"].map((id) => ({ id, label: id.replace("-", " ") }));
+const TABS = [
+  { id: "place", label: "Place" },
+  { id: "industry", label: "Industry" },
+  { id: "market", label: "Market" },
+  { id: "review", label: "Sections and review" },
+  { id: "beside-demand", label: "Beside demand" },
+  { id: "briefing", label: "Briefing" },
+];
+
+function pretty(value: string) {
+  return value.replaceAll("_", " ");
+}
 
 function Hearing() {
-  const tab = useSearchParams().get("tab") ?? "map";
-  const { state, user, saveBriefing, confirmIdentity } = useSoko();
-  const report = hearingReport(state.sections, state.gazetteer);
-  const [county, setCounty] = useState("baringo");
+  const search = useSearchParams();
+  const asked = search.get("tab") ?? "place";
+  const tab =
+    asked === "map"
+      ? "place"
+      : asked === "sections" || asked === "disagreements" || asked === "relations"
+        ? "review"
+        : asked === "movement"
+          ? "briefing"
+          : asked;
+  const countyParam = search.get("county");
+  const { state, user, saveBriefing, publishBriefing, resolveDisagreement, correctSection, openVolumeCheck } = useSoko();
+  const viewer = viewerOf(user);
+  const [county, setCounty] = useState(countyParam ?? "baringo");
+  useEffect(() => {
+    if (countyParam) setCounty(countyParam);
+  }, [countyParam]);
   const [industry, setIndustry] = useState("honey");
   const [market, setMarket] = useState("europe");
-  const [span, setSpan] = useState("A3");
+  const [issueFilter, setIssueFilter] = useState(search.get("issue") ?? "");
+  const [industryFilter, setIndustryFilter] = useState(search.get("industry") ?? "");
+  const [bandFilter, setBandFilter] = useState<RiskBand | null>(null);
+  const [layer, setLayer] = useState<"risk" | "supply" | "heard">("risk");
+  const [span, setSpan] = useState<string | null>(null);
+  const [reqId, setReqId] = useState(state.requirements.find((r) => r.status === "active")?.id ?? "");
   const section = state.sections.find((item) => item.id === span);
-  const counties = ["machakos", "kitui", "isiolo", "baringo", "kisumu"];
+  const countyName = state.gazetteer.find((place) => place.id === county)?.name ?? county;
+  const shape = useMemo(() => corpusShape(state.sections), [state.sections]);
+  const issues = useMemo(
+    () => [...new Set(state.sections.filter((s) => s.issue).map((s) => s.issue!))].sort(),
+    [state.sections],
+  );
+  const industries = useMemo(() => [...new Set(state.sections.map((s) => s.industry))].sort(), [state.sections]);
+  const risk = useMemo(
+    () =>
+      countyRisk(state.sections, state.gazetteer, state.members, {
+        issue: issueFilter || undefined,
+        industry: industryFilter || undefined,
+        viewerCounty: user?.role === "kncci_county" ? user.county : undefined,
+      }),
+    [state.sections, state.gazetteer, state.members, issueFilter, industryFilter, user],
+  );
+  const readings = useMemo(() => placeReadings(state.sections, state.gazetteer), [state.sections, state.gazetteer]);
+  const here = readings.filter((row) => row.countyId === county);
+  const localities = useMemo(
+    () => localityRows(state.sections, state.gazetteer, county, issues),
+    [state.sections, state.gazetteer, county, issues],
+  );
+  const industryMatrix = useMemo(() => industryRows(state.sections, issues), [state.sections, issues]);
+  const marketMatrix = useMemo(() => marketRows(state.sections, issues), [state.sections, issues]);
+  const industryBanded = useMemo(
+    () => industryReadings(state.sections, state.gazetteer),
+    [state.sections, state.gazetteer],
+  );
+  const callouts = useMemo(() => marketCallouts(state), [state]);
+  const drafted = useMemo(
+    () => assembleBriefing(state, { county: tab === "briefing" ? undefined : undefined, industry: industryFilter || undefined }),
+    [state, industryFilter, tab],
+  );
 
   function nameOf(id: string) {
     const member = state.members.find((item) => item.id === id);
-    const speakerSections = state.sections.filter((item) => item.speakerId === id);
-    const home = speakerSections[0] ? countyOf(speakerSections[0].placeId, state.gazetteer) : "";
+    const home = member ? countyOf(member.placeId, state.gazetteer) : "";
     if (user?.role === "kncci_county" && home !== user.county) return "a speaker in another county";
     return member?.name ?? id;
   }
-  function names(ids: string[]) {
-    return ids.map(nameOf).join(", ");
-  }
+
+  const points: MapPoint[] = risk.counties
+    .filter((row) => !row.emptyFloor || row.published > 0 || row.speakersHeard > 0)
+    .map((row) => ({
+      id: row.countyId,
+      name: row.countyName,
+      speakers: row.speakersHeard,
+      members: row.published,
+      hot: row.band === "place",
+      band: row.band,
+      emptyFloor: row.emptyFloor,
+      masked: row.masked,
+      topIssue: row.topIssue,
+      readingN: row.reading.n,
+      readingNTotal: row.reading.N,
+      selected: row.countyId === county,
+      href: `/kncci/hearing?tab=place&county=${row.countyId}`,
+      tooltip: row.masked
+        ? `${row.countyName} — Too few heard to show`
+        : row.emptyFloor
+          ? `${row.countyName} — No members on the floor`
+          : row.band === "unheard"
+            ? `${row.countyName} — Not heard yet. ${row.published} published.`
+            : `${row.countyName} — ${RISK_LABELS[row.band].place}${row.topIssue ? `: ${pretty(row.topIssue)}` : ""}. ${formatShare(row.reading.n, row.reading.N).text}${row.industries.length ? `, across ${row.industries.join(", ")}` : ""}.`,
+    }));
+
+  const heardHere = new Set(
+    state.sections.filter((item) => inCounty(item, county, state.gazetteer)).map((item) => item.speakerId),
+  );
+  const notHeard = state.members.filter(
+    (member) => member.published && countyOf(member.placeId, state.gazetteer) === county && !heardHere.has(member.id),
+  );
+  const low = state.sections.filter((item) => item.confidence < 0.9);
+  const quoteHeld = !!section && user?.role === "kncci_county" && countyOf(section.placeId, state.gazetteer) !== user.county;
+  const selectedIndustryReading = industryBanded.filter((row) => row.industry === industry);
 
   return (
     <div>
-      <p className="kicker">Hearing</p>
-      <h1 className="mt-2">What members said</h1>
-      <p className="mt-2 max-w-2xl text-sm text-muted">Every share is counted from the sections at the moment you open the tab. One complaint counts once per speaker.</p>
+      <PageHeader
+        title="What members said"
+        subtitle={`${shape.speakers} speakers heard · ${shape.sections} sections. Shares are of members heard, not of all members. One complaint counts once per speaker.`}
+      />
+      {user?.role === "kncci_county" ? (
+        <p className="mb-2 text-sm">
+          <span className="font-bold">{state.gazetteer.find((p) => p.id === user.county)?.name ?? user.county} · names and quotes</span>
+          <span className="text-muted"> · Rest of Kenya · counts</span>
+        </p>
+      ) : null}
+      <CorpusStrip speakers={shape.speakers} sections={shape.sections} byType={shape.byType} />
       <Tabs current={tab} tabs={TABS} />
       <div className="mt-4 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
         <div>
-          {tab === "map" ? (
-            <>
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {counties.map((id) => {
-                const top = dominantIssue(state.sections, (section) => inCounty(section, id, state.gazetteer));
-                const people = speakers(state.sections, (section) => inCounty(section, id, state.gazetteer));
-                const issue = top.issues[0];
-                const hit = issue ? complaintSpeakers(state.sections, issue, (section) => inCounty(section, id, state.gazetteer)) : new Set<string>();
-                return (
-                  <li key={id}>
-                    <button className="county-tile w-full" style={{ borderLeftColor: issue ? (ISSUE_HUE[issue] ?? "#5C675F") : "#D5DBD2" }} onClick={() => setCounty(id)}>
-                      <span className="font-display text-2xl">{state.gazetteer.find((place) => place.id === id)?.name}</span>
-                      <span>
-                        <span className="figure text-[2.2rem]">{fraction(hit, people).label}</span>
-                        <span className="mt-1 block text-sm capitalize">{issue?.replaceAll("_", " ") ?? "No complaint in this county"}</span>
-                        {issue ? <span className="text-sm">{placeTest(state.sections, state.gazetteer, id, issue) ? "Place problem" : "Not a place-wide pattern"}</span> : null}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-            <AtlasView focus="county" />
-            </>
-          ) : null}
-          {tab === "industry" ? (
-            <div>
-              <div className="flex gap-3 text-sm">
-                {[...new Set(state.sections.map((section) => section.industry))].map((item) => (
-                  <button key={item} className={item === industry ? "font-bold" : "text-muted"} onClick={() => setIndustry(item)}>{item}</button>
-                ))}
-              </div>
-              {industry === "honey" ? (
-                <ul className="mt-4 space-y-3 text-sm">
-                  <li>Speakers {report.honey.size}: {names([...report.honey])}</li>
-                  <li>Roads <FractionButton fraction={report.honeyRoads} renderNames={names} />. Machakos <FractionButton fraction={report.machakosRoads} renderNames={names} />.</li>
-                  <li>Certification or export documents <FractionButton fraction={report.certHoney} renderNames={names} />.</li>
-                  <li><button className="text-lake underline" onClick={() => setSpan("A3")}>Play Amina’s road span</button></li>
-                  <li><Link className="text-lake underline" href="/kncci/verification">Mwala’s form disagrees with the note</Link></li>
-                </ul>
-              ) : <p className="mt-4 text-sm">{speakers(state.sections, (section) => section.industry === industry).size} speakers.</p>}
-            </div>
-          ) : null}
           {tab === "place" ? (
             <div>
-              <div className="flex gap-3 text-sm">{counties.map((id) => <button key={id} className={county === id ? "font-bold" : "text-muted"} onClick={() => setCounty(id)}>{id}</button>)}</div>
-              <p className="mt-4 text-sm">
-                {county === "baringo" ? <>Roads <FractionButton fraction={report.baringoRoads} renderNames={names} /> across {[...report.baringoIndustries].join(", ")}. Kabarnet alone is {report.kabarnetRoads.label}. This is a place problem.</> : county === "kisumu" ? <>Refrigeration <FractionButton fraction={report.kisumuCold} renderNames={names} />. {report.gulfCold.length} of those speakers also name the Gulf.</> : county === "machakos" ? <>Honey roads <FractionButton fraction={report.machakosRoads} renderNames={names} />. Not a place-wide pattern across industries.</> : "Open the sections below."}
-              </p>
+              <KenyaMap
+                points={points}
+                mode="risk"
+                layer={layer}
+                layers={["risk", "supply", "heard"]}
+                onLayer={(m) => setLayer(m === "naming" || m === "classic" ? "risk" : m)}
+                bandCounts={risk.bandCounts}
+                bandFilter={bandFilter}
+                onBandFilter={setBandFilter}
+                issues={issues}
+                industries={industries}
+                issueFilter={issueFilter}
+                industryFilter={industryFilter}
+                onIssue={setIssueFilter}
+                onIndustry={setIndustryFilter}
+              />
+              <p className="mt-4 font-bold">{countyName}</p>
+              {here.length === 0 ? (
+                <EmptyShell
+                  structure={<p className="text-sm text-muted">Place-test rules · speakers · industries · share</p>}
+                  next={<>No reading yet in this county. <a className="underline" href="/kncci/members">Open the registry</a> to find who is published but not heard.</>}
+                  context={`${notHeard.length} published files here with no note yet.`}
+                />
+              ) : (
+                here.map((row) => {
+                  const cell = risk.cells.find((c) => c.countyId === row.countyId && c.issue === row.issue);
+                  return (
+                    <div key={`${row.countyId}-${row.issue}`} className="mt-3">
+                      <RuleCard
+                        title={`${pretty(row.issue)} in ${row.countyName}${cell ? ` · ${RISK_LABELS[cell.band].place}` : ""}`}
+                        rules={row.rules.map((rule) => ({ label: rule.label, met: rule.pass, detail: rule.detail }))}
+                      />
+                      <p className="mt-2 text-sm">
+                        {pretty(row.issue)} in {row.countyName}: <ShareText n={row.numerIds.length} N={speakers(state.sections, (s) => inCounty(s, row.countyId, state.gazetteer)).size} />
+                        , across {row.industries.length} {row.industries.length === 1 ? "industry" : "industries"} ({row.industries.join(", ") || "none"}).{" "}
+                        {row.placeProblem ? "The place test holds." : "Not a place problem on this evidence."}
+                      </p>
+                    </div>
+                  );
+                })
+              )}
+              <Matrix
+                title={`Localities in ${countyName}`}
+                note="Same issue, split to the place named in the section."
+                rows={localities}
+                bands
+                onCell={(row, cell) => setSpan(state.sections.find((s) => s.speakerId === cell.numerIds[0] && s.issue === cell.issue)?.id ?? null)}
+              />
               <ul className="mt-3 text-sm">
-                {state.sections.filter((item) => item.type === "complaint" && inCounty(item, county, state.gazetteer)).map((item) => (
-                  <li key={item.id}><button className="underline" onClick={() => setSpan(item.id)}>{nameOf(item.speakerId)} · {item.industry} · {item.issue}</button></li>
-                ))}
+                {state.sections
+                  .filter((item) => item.type === "complaint" && inCounty(item, county, state.gazetteer))
+                  .map((item) => (
+                    <li key={item.id}>
+                      <button className="underline" type="button" onClick={() => setSpan(item.id)}>
+                        {nameOf(item.speakerId)} · {item.industry} · {pretty(item.issue ?? "")}
+                        {item.linkedSectionId ? " · ↳ linked consequence" : ""}
+                      </button>
+                    </li>
+                  ))}
               </ul>
+              <p className="mt-3 text-sm">
+                {notHeard.length
+                  ? `Not yet heard here: ${notHeard.map((member) => `${member.name} (${member.sector})`).join(", ")}.`
+                  : "Every published business in this county has a note."}
+              </p>
             </div>
           ) : null}
+
+          {tab === "industry" ? (
+            <div>
+              <div className="flex flex-wrap gap-3 text-sm">
+                {industries.map((item) => (
+                  <button key={item} type="button" className={item === industry ? "font-bold" : "text-muted"} onClick={() => setIndustry(item)}>
+                    {item}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-4 text-sm">
+                Speakers {speakers(state.sections, (item) => item.industry === industry).size}. Place problem needs two or more industries — within one industry the top band is an industry problem.
+              </p>
+              <div className="mt-3 space-y-2 text-sm">
+                {selectedIndustryReading
+                  .filter((row) => row.reading.n > 0)
+                  .map((row) => (
+                    <p key={`${row.industry}-${row.issue}`}>
+                      <span className="font-bold capitalize">{pretty(row.issue)}</span> · {RISK_LABELS[row.band][row.band === "place" ? "industry" : "place"]} ·{" "}
+                      <ShareText n={row.reading.n} N={row.reading.N} /> across {row.reading.spread} counties.
+                      {row.overlap[0]
+                        ? ` ${row.overlap[0].speakers} of these sit in ${row.overlap[0].county}, where the same issue is a place problem.`
+                        : ""}
+                    </p>
+                  ))}
+              </div>
+              <Matrix
+                title="Industry by issue"
+                note="Every industry on the floor. Click a cell to open a speaker span in scope."
+                rows={industryMatrix}
+                bands
+                kind="industry"
+                onCell={(row, cell) => {
+                  setIndustry(row.id);
+                  const id = cell.numerIds[0];
+                  const hit = state.sections.find((s) => s.speakerId === id && s.issue === cell.issue);
+                  if (hit) setSpan(hit.id);
+                }}
+              />
+            </div>
+          ) : null}
+
           {tab === "market" ? (
             <div>
-              <div className="flex gap-3 text-sm">{["europe", "gulf", "domestic"].map((item) => <button key={item} className={market === item ? "font-bold" : "text-muted"} onClick={() => setMarket(item)}>{item}</button>)}</div>
-              <p className="mt-4 text-sm">
-                {market === "europe" ? <>Europe-facing honey {report.europeHoney.size}. Certification complaint <FractionButton fraction={report.europeBlocked} renderNames={names} />.</> : market === "gulf" ? "Fish sections that name the Gulf also name refrigeration." : `Domestic speakers ${report.domestic.size}. Roads among them ${report.domesticRoads.size}.`}
+              <div className="flex flex-wrap gap-3 text-sm">
+                {["domestic", "eac", "comesa", "europe", "gulf", "asia"].map((item) => (
+                  <button key={item} type="button" className={market === item ? "font-bold" : "text-muted"} onClick={() => setMarket(item)}>
+                    {item}
+                  </button>
+                ))}
+              </div>
+              {callouts.length ? (
+                <ul className="mt-4 space-y-2 text-sm">
+                  {callouts.map((line) => (
+                    <li key={line} className="font-bold">{line}</li>
+                  ))}
+                </ul>
+              ) : null}
+              <p className="mt-3 text-sm">
+                {speakers(state.sections, (item) => item.market === market).size
+                  ? `${speakers(state.sections, (item) => item.market === market).size} speakers named ${market}.`
+                  : `No speaker named ${market} yet — the matrix still shows every market that has been named elsewhere.`}
+              </p>
+              <Matrix
+                title="Market by issue"
+                note="A speaker is in a row when any section names the market. The issue can sit on a different section of the same note."
+                rows={marketMatrix}
+                bands
+                onCell={(row, cell) => {
+                  setMarket(row.id);
+                  const hit = state.sections.find((s) => cell.numerIds.includes(s.speakerId) && s.issue === cell.issue);
+                  if (hit) setSpan(hit.id);
+                }}
+              />
+            </div>
+          ) : null}
+
+          {tab === "review" ? (
+            <div className="space-y-4 text-sm">
+              <Funnel
+                segments={[
+                  { id: "low", label: "Low confidence", count: low.length },
+                  { id: "dis", label: "Open disagreements", count: state.disagreements.filter((d) => d.status === "open").length },
+                  { id: "vol", label: "Volume checks", count: state.sections.filter((item) => item.type === "fact" && typeof item.fact?.value === "number").length },
+                  { id: "ask", label: "Ask-shaped complaints", count: state.sections.filter((item) => item.type === "complaint" && item.issue === "finance").length },
+                ]}
+              />
+              <p className="font-bold">Low confidence</p>
+              {low.length === 0 ? <p className="text-muted">No section sits below 0.9.</p> : null}
+              {low.map((item) => (
+                <p key={item.id}>
+                  {item.id} · {item.confidence} · {CODEBOOK[item.issue ?? ""] ?? item.type}.{" "}
+                  <button type="button" className="underline" onClick={() => setSpan(item.id)}>Open</button>
+                </p>
+              ))}
+              <p className="font-bold">Disagreements</p>
+              {state.disagreements.map((row) => (
+                <div key={row.id}>
+                  <p>
+                    {nameOf(row.memberId)}: form says {row.profileValue}, speech says {row.speechValue}. {row.status}.
+                  </p>
+                  {row.status === "open" ? (
+                    <div className="mt-1 flex gap-2">
+                      <button className="btn-pill btn-pill--sm" type="button" onClick={() => resolveDisagreement(row.id, "speech")}>Use the speech</button>
+                      <button className="btn-pill btn-pill--ghost btn-pill--sm" type="button" onClick={() => resolveDisagreement(row.id, "profile")}>Keep the form</button>
+                    </div>
+                  ) : null}
+                </div>
+              ))}
+              <p className="font-bold">Volume checks</p>
+              {state.sections
+                .filter((item) => item.type === "fact" && typeof item.fact?.value === "number")
+                .map((item) => {
+                  const member = state.members.find((row) => row.id === item.speakerId);
+                  const filed = member?.products[0]?.monthlyVolume;
+                  if (filed == null || filed === item.fact?.value) return null;
+                  return (
+                    <p key={item.id}>
+                      {nameOf(item.speakerId)} said {item.fact?.value}. The file says {filed}.{" "}
+                      <button type="button" className="underline" onClick={() => openVolumeCheck(item.speakerId, item.id)}>Open a volume check</button>
+                    </p>
+                  );
+                })}
+              <p className="font-bold">Ask-shaped complaints</p>
+              {state.sections
+                .filter((item) => item.type === "complaint" && item.issue === "finance")
+                .map((item) => (
+                  <p key={item.id}>
+                    {nameOf(item.speakerId)} · {CODEBOOK.finance}{" "}
+                    <button type="button" className="underline" onClick={() => correctSection(item.id, { type: "ask", issue: null })}>Retype as an ask</button>
+                  </p>
+                ))}
+              <p>
+                {state.corrections.length} corrections on the log. {state.sections.filter((item) => item.linkedSectionId).length} notes are linked to a cause.
               </p>
             </div>
           ) : null}
-          {tab === "sections" ? (
-            <ul className="mt-2 divide-y divide-line text-sm">
-              {state.sections.map((item) => <li key={item.id} className="py-2"><button onClick={() => setSpan(item.id)}>{item.id} · {nameOf(item.speakerId)} · {item.type}{item.issue ? ` · ${item.issue}` : ""}</button></li>)}
-            </ul>
-          ) : null}
-          {tab === "disagreements" ? (
-            <ul className="mt-4 space-y-3">
-              {state.disagreements.map((row) => (
-                <li key={row.id} className="border border-line p-3">
-                  <p>{state.members.find((member) => member.id === row.memberId)?.name}: form says {row.profileValue}, speech says {row.speechValue}. {row.status}.</p>
-                  {row.status === "open" ? <button className="mt-2 btn-pill btn-pill--sm" onClick={() => confirmIdentity(row.memberId, "bees")}>Confirm bees</button> : null}
-                </li>
-              ))}
-            </ul>
-          ) : null}
+
           {tab === "beside-demand" ? (
-            <div className="mt-4 max-w-xl text-sm leading-relaxed">
-              <p>Elena Vogt asks for 2,000 kg of organic, Fairtrade honey.</p>
-              <p className="mt-2">Kitui Blossom can offer {offeredVolume(state.members.find((member) => member.id === "kitui-blossom")!)} kg with both certificates verified.</p>
-              <p className="mt-2">Savanna Gold said about {state.sections.find((item) => item.id === "A2")?.fact?.value} kg. Organic is in progress and Fairtrade has not started.</p>
-              <p className="mt-2">Isiolo Drylands asked for a mentor. That section is not a match.</p>
-              <button className="mt-3 text-lake underline" onClick={() => setSpan("A4")}>Play the certificate span</button>
+            <div className="mt-2 space-y-4">
+              <div className="flex flex-wrap gap-2 text-sm">
+                {state.requirements
+                  .filter((item) => item.status === "active")
+                  .map((requirement) => (
+                    <button key={requirement.id} type="button" className={reqId === requirement.id ? "font-bold" : "text-muted"} onClick={() => setReqId(requirement.id)}>
+                      {requirement.productFamily} · {requirement.monthlyVolume.toLocaleString("en-GB")} {requirement.unit}
+                    </button>
+                  ))}
+              </div>
+              {state.requirements
+                .filter((item) => item.status === "active" && (!reqId || item.id === reqId))
+                .map((requirement) => {
+                  const party = state.counterparties.find((item) => item.id === requirement.counterpartyId);
+                  const ranked = rankFor(
+                    state.members.filter((member) => member.published && !member.held),
+                    requirement,
+                  ).slice(0, 5);
+                  return (
+                    <section key={requirement.id}>
+                      <p className="font-bold">
+                        {party ? partyNameFor(viewer, party, state) : "A party"} · {requirement.monthlyVolume.toLocaleString("en-GB")} {requirement.unit}{" "}
+                        {requirement.productFamily}
+                      </p>
+                      {ranked.map((row) => (
+                        <MemberEvidence key={row.member.id} memberId={row.member.id} requirementId={requirement.id} />
+                      ))}
+                    </section>
+                  );
+                })}
             </div>
           ) : null}
-          {tab === "relations" ? <p className="mt-4 text-sm">Kabarnet Milk names roads and spoilage in the same note. The spoilage section stays with the road, not as a second road vote.</p> : null}
-          {tab === "movement" ? <p className="mt-4 text-sm">These notes are the current record. An issue that is rare here can be watched as new notes arrive.</p> : null}
-          {tab === "review" ? <p className="mt-4 text-sm">{state.sections.filter((item) => item.correctedFrom).length} label corrections on file.</p> : null}
+
           {tab === "briefing" ? (
-            <div className="mt-4 text-sm">
-              <p>Baringo roads {report.baringoRoads.label}. Kisumu refrigeration {report.kisumuCold.label}. Europe honey certification {report.europeBlocked.label}.</p>
-              <button className="mt-3 btn-pill btn-pill--sm" onClick={() => saveBriefing("Hearing", { county, industry, market }, [report.baringoRoads.label, report.kisumuCold.label, report.europeBlocked.label])}>Save briefing</button>
-              <p className="mt-2 text-muted">{state.briefings.length} saved.</p>
+            <div className="mt-2 text-sm space-y-3">
+              <p className="font-bold">{drafted.title}</p>
+              <ul className="space-y-2">
+                {drafted.lines.map((line, index) => (
+                  <li key={`${line.kind}-${index}`} className={line.publishable ? "" : "text-muted"}>
+                    {line.text}
+                    {!line.publishable ? " · chamber only" : ""}
+                  </li>
+                ))}
+              </ul>
+              <button
+                className="mt-3 btn-pill btn-pill--sm"
+                type="button"
+                onClick={() =>
+                  saveBriefing(
+                    drafted.title,
+                    drafted.filter,
+                    drafted.lines.filter((l) => l.publishable).map((l) => l.text),
+                  )
+                }
+              >
+                Save briefing
+              </button>
+              <ul className="mt-3 space-y-2">
+                {state.briefings.length === 0 ? (
+                  <EmptyShell
+                    structure={<p className="text-muted">Saved briefings will list here with title, filter and date.</p>}
+                    next={<>Save the draft above, then publish from the national desk.</>}
+                    context={`${readings.filter((r) => r.placeProblem).length} place problems ready to cite.`}
+                  />
+                ) : null}
+                {state.briefings.map((briefing) => (
+                  <li key={briefing.id}>
+                    {briefing.title} · {briefing.audience ?? "chamber"} · {briefing.lines.slice(0, 2).join(" · ")}
+                    {briefing.audience !== "members" && user?.role === "kncci_national" ? (
+                      <button type="button" className="underline ml-2" onClick={() => publishBriefing(briefing.id)}>
+                        Publish to members
+                      </button>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
             </div>
           ) : null}
         </div>
         <aside className="border border-line bg-white p-5 text-sm lg:sticky lg:top-6">
           <p className="text-muted">Span</p>
           {section ? (
-            <>
-              <p className="mt-2 font-bold">{nameOf(section.speakerId)} · {section.id}</p>
-              <p className="mt-2">{section.quoteEn}</p>
-              <SpanPlayer start={section.start} end={section.end} quote={section.quoteOrig} />
-            </>
-          ) : <p className="mt-2">Choose a section.</p>}
+            quoteHeld ? (
+              <p className="mt-2">Held by the {state.gazetteer.find((place) => place.id === countyOf(section.placeId, state.gazetteer))?.name ?? "other"} chapter.</p>
+            ) : (
+              <>
+                <p className="mt-2 font-bold">
+                  {nameOf(section.speakerId)} · {section.id}
+                </p>
+                <p className="mt-2">{section.quoteEn}</p>
+                <p className="mt-2 text-muted">
+                  {section.activity ?? "No activity"} · {section.industrySource} · {section.placeSource} · {section.confidence}
+                </p>
+                <SpanPlayer start={section.start} end={section.end} quote={section.quoteOrig} />
+              </>
+            )
+          ) : (
+            <p className="mt-2">Choose a section.</p>
+          )}
         </aside>
       </div>
     </div>
@@ -156,5 +463,9 @@ function Hearing() {
 }
 
 export default function HearingPage() {
-  return <Suspense><Hearing /></Suspense>;
+  return (
+    <Suspense>
+      <Hearing />
+    </Suspense>
+  );
 }

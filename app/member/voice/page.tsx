@@ -4,20 +4,21 @@ import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { SpanPlayer, Tabs } from "@/components/chrome";
 import { ErrorSummary, Steps } from "@/components/civic";
+import { EmptyShell } from "@/components/portal";
+import { countyOf } from "@/lib/hearing";
 import { useSoko } from "@/lib/store";
 
 function Voice() {
   const search = useSearchParams();
   const tab = search.get("tab") ?? "record";
-  const { state, user, revealRecording, confirmIdentity } = useSoko();
+  const { state, user, revealRecording, confirmIdentity, setConsent, withdrawConsent } = useSoko();
   const member = state.members.find((item) => item.id === user?.memberId);
   const recording = state.recordings.find((item) => item.speakerId === member?.id && item.simulated);
   const revealed = recording?.status === "cut";
   const sections = state.sections.filter((section) => section.recordingId === recording?.id);
   const disagreement = state.disagreements.find((item) => item.memberId === member?.id && item.status === "open");
-  const [hearing, setHearing] = useState(true);
-  const [quote, setQuote] = useState(false);
-  const [clip, setClip] = useState(false);
+  const [hearing, setHearing] = useState(recording?.consent.hearing ?? true);
+  const [quote, setQuote] = useState(recording?.consent.quoteByName ?? false);
   const [error, setError] = useState(false);
   const [phase, setPhase] = useState<"idle" | "received" | "transcribed" | "cut">("idle");
 
@@ -27,6 +28,7 @@ function Voice() {
       return;
     }
     if (!recording) return;
+    setConsent(recording.id, { hearing, quoteByName: quote });
     setError(false);
     setPhase("received");
     window.setTimeout(() => setPhase("transcribed"), 700);
@@ -61,12 +63,9 @@ function Voice() {
               <input id="quote-consent" type="checkbox" checked={quote} onChange={(event) => setQuote(event.target.checked)} />
               KNCCI may quote me by name.
             </label>
-            <label className="mt-2 flex gap-2" htmlFor="clip-consent">
-              <input id="clip-consent" type="checkbox" checked={clip} onChange={(event) => setClip(event.target.checked)} />
-              A clip may appear on my public profile.
-            </label>
           </fieldset>
           <button className="btn-pill mt-4" onClick={useSample}>Submit note</button>
+          {recording ? <button className="btn-pill btn-pill--ghost mt-4" type="button" style={{ marginLeft: "0.5rem" }} onClick={() => { withdrawConsent(recording.id); setHearing(false); }}>Withdraw hearing consent</button> : null}
           {phase !== "idle" ? <p className="mt-3 text-sm">{phase === "cut" ? `Cut into ${sections.length} sections` : phase === "transcribed" ? "Transcribed" : "Received"}</p> : null}
         </div>
       ) : null}
@@ -85,7 +84,7 @@ function Voice() {
           {disagreement ? (
             <div className="mb-4 border border-amber p-3">
               <p>Your note says you keep bees. The form says livestock.</p>
-              <button className="mt-2 btn-pill btn-pill--sm" onClick={() => confirmIdentity(member!.id, "bees")}>Bees</button>
+              <button className="mt-2 btn-pill btn-pill--sm" onClick={() => confirmIdentity(member!.id, "bees")}>Use the speech</button>
               <button className="ml-2 btn-pill btn-pill--ghost btn-pill--sm" onClick={() => confirmIdentity(member!.id, "profile")}>Keep the form</button>
             </div>
           ) : null}
@@ -98,7 +97,38 @@ function Voice() {
           )) : <p className="text-sm text-muted">Submit a note to see it here.</p>}
         </div>
       ) : null}
-      {tab === "briefings" ? <p className="mt-4 text-sm">Published county and industry briefings appear here without other members’ names.</p> : null}
+      {tab === "briefings" ? (
+        <div className="mt-4">
+          {(() => {
+            const county = member ? countyOf(member.placeId, state.gazetteer) : "";
+            const countyName = state.gazetteer.find((item) => item.id === county)?.name;
+            const list = state.briefings.filter((item) => {
+              if (item.audience === "chamber") return false;
+              if (!member) return item.audience === "members";
+              const hitCounty = item.filter.county === county;
+              const hitIndustry = item.filter.industry === member.sector;
+              return hitCounty || hitIndustry || (!item.filter.county && !item.filter.industry && item.audience === "members");
+            });
+            if (list.length === 0) {
+              return (
+                <EmptyShell
+                  structure={<Steps steps={["Consent", "Received", "Transcribed", "Counted"]} current={recording ? 2 : 0} />}
+                  next="When the Chamber publishes one, it appears here without anyone's name."
+                  context={`${state.briefings.length} briefings on the national desk`}
+                  closest={countyName ? `Scope: ${countyName} or ${member?.sector}` : undefined}
+                />
+              );
+            }
+            return list.map((item) => (
+              <article key={item.id} className="border-b border-line py-3">
+                <p className="font-bold">{item.title}</p>
+                <p className="text-sm text-muted">{item.at}{item.filter.county ? ` · ${item.filter.county}` : ""}{item.filter.industry ? ` · ${item.filter.industry}` : ""}</p>
+                {item.lines.map((line) => <p key={line} className="text-sm">{line}</p>)}
+              </article>
+            ));
+          })()}
+        </div>
+      ) : null}
     </div>
   );
 }

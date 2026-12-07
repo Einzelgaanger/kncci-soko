@@ -1139,7 +1139,8 @@
    "region": "Northern Europe",
    "type": "buyer",
    "orgType": "importer",
-   "cleared": true
+   "cleared": true,
+   "contact": "+46 8 555 0190"
   },
   {
    "id": "yusuf",
@@ -1149,7 +1150,8 @@
    "region": "Gulf",
    "type": "buyer",
    "orgType": "importer",
-   "cleared": true
+   "cleared": true,
+   "contact": "+971 4 555 0142"
   },
   {
    "id": "wanjiku",
@@ -1160,6 +1162,7 @@
    "type": "investor",
    "orgType": "fund",
    "cleared": true,
+   "contact": "+254 711 555 018",
    "thesis": {
     "sectors": [
      "nuts",
@@ -1185,7 +1188,8 @@
     "certification",
     "finance"
    ],
-   "hoursPerMonth": 6
+   "hoursPerMonth": 6,
+   "contact": "+254 722 555 016"
   }
  ],
  "requirements": [
@@ -2535,7 +2539,69 @@
    "label": "KNCCI Machakos officer"
   }
  ],
- "introRequests": [],
+ "introRequests": [
+  {
+   "id": "IR-ELENA-1",
+   "counterpartyId": "elena",
+   "memberIds": ["kitui-blossom"],
+   "requirementId": "R-ELENA",
+   "purpose": "buy",
+   "message": "We would like an introduction for organic Fairtrade honey at about 2,000 kg a month.",
+   "source": "assistant",
+   "status": "requested",
+   "history": [{ "status": "requested", "at": "2026-11-28", "by": "u-elena" }],
+   "kncciNotes": [],
+   "messageToMember": "A Northern Europe food importer asked the Chamber about your file."
+  },
+  {
+   "id": "IR-ELENA-2",
+   "counterpartyId": "elena",
+   "memberIds": ["savanna-gold"],
+   "requirementId": "R-ELENA",
+   "purpose": "buy",
+   "message": "Savanna Gold is a partial fit. Please review before we ask the member.",
+   "source": "assistant",
+   "status": "reviewing",
+   "history": [
+    { "status": "requested", "at": "2026-11-26", "by": "u-elena" },
+    { "status": "reviewing", "at": "2026-11-27", "by": "u-kncci" }
+   ],
+   "kncciNotes": ["Organic still in progress on the file."]
+  },
+  {
+   "id": "IR-YUSUF-1",
+   "counterpartyId": "yusuf",
+   "memberIds": ["manyatta-fish"],
+   "requirementId": "R-YUSUF",
+   "purpose": "buy",
+   "message": "Cold-chain fish interest from the Gulf.",
+   "source": "assistant",
+   "status": "awaiting_member",
+   "history": [
+    { "status": "requested", "at": "2026-11-20", "by": "u-yusuf" },
+    { "status": "reviewing", "at": "2026-11-21", "by": "u-kncci" },
+    { "status": "awaiting_member", "at": "2026-11-22", "by": "u-kncci" }
+   ],
+   "kncciNotes": [],
+   "memberAccepted": {}
+  },
+  {
+   "id": "IR-PETER-1",
+   "counterpartyId": "peter",
+   "memberIds": ["isiolo-drylands"],
+   "purpose": "mentor",
+   "message": "Offer of mentorship hours for the export file.",
+   "source": "mentorship",
+   "status": "introduced",
+   "history": [
+    { "status": "requested", "at": "2026-10-10", "by": "u-peter" },
+    { "status": "awaiting_member", "at": "2026-10-12", "by": "u-kncci" },
+    { "status": "introduced", "at": "2026-10-15", "by": "u-kncci" }
+   ],
+   "kncciNotes": ["Mentoring route stays on until documents catch up."],
+   "memberAccepted": { "isiolo-drylands": true }
+  }
+ ],
  "usageEvents": [],
  "briefings": [],
  "corrections": [],

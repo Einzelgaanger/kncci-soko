@@ -9,6 +9,9 @@ export interface Place {
   name: string;
   level: "county" | "subcounty" | "locality";
   parent: string | null;
+  lat?: number;
+  lon?: number;
+  pcode?: string;
 }
 
 export interface Product {
@@ -26,6 +29,11 @@ export interface ChamberDocument {
   status: DocStatus;
   expiry: string | null;
   fileName?: string;
+  issuer?: string;
+  certificateNumber?: string;
+  verifiedBy?: string;
+  verifiedAt?: string;
+  returnedReason?: string;
 }
 
 export interface Investment {
@@ -64,6 +72,7 @@ export interface Counterparty {
   type: "buyer" | "investor" | "partner";
   orgType: string;
   cleared: boolean;
+  contact?: string;
   thesis?: { sectors: string[]; ticket: string; instruments: string[] };
   expertise?: string[];
   hoursPerMonth?: number;
@@ -108,6 +117,7 @@ export interface Section {
   confidence: number;
   linkedSectionId: string | null;
   correctedFrom: Partial<Section> | null;
+  reviewed?: boolean;
 }
 
 export interface Recording {
@@ -118,6 +128,8 @@ export interface Recording {
   simulated: boolean;
   consent: { hearing: boolean; quoteByName: boolean; publicClip: boolean };
   status?: string;
+  round?: string;
+  capturedAt?: string;
 }
 
 export interface Stand {
@@ -156,11 +168,20 @@ export interface IntroRequest {
   requirementId?: string;
   purpose: "buy" | "invest" | "partner" | "mentor";
   message: string;
+  initiatedBy?: "party" | "chamber";
+  sourceSectionId?: string;
+  /** Optional origin for pipeline splits; inferred when absent. */
+  source?: "assistant" | "investment" | "mentorship" | "voice_ask" | "chamber";
+  commitmentHours?: number;
   status: IntroStatus;
   history: { status: IntroStatus; at: string; by: string }[];
   kncciNotes: string[];
   memberAccepted?: Record<string, boolean>;
+  memberDeclined?: Record<string, { reason: "capacity" | "timing" | "terms" | "not_my_product" | "other"; at: string }>;
+  messageToMember?: string;
+  heldFrom?: IntroStatus;
   outcome?: string;
+  reports?: Record<string, { result: "talking" | "trade_started" | "not_going_ahead"; at: string }>;
 }
 
 export interface UsageEvent {
@@ -177,6 +198,7 @@ export interface Briefing {
   filter: Record<string, string>;
   lines: string[];
   at: string;
+  audience?: "chamber" | "members";
 }
 
 export interface Disagreement {
@@ -187,6 +209,19 @@ export interface Disagreement {
   speechValue: string;
   sectionId: string;
   status: "open" | "confirmed";
+  resolution?: "speech" | "profile";
+  resolvedBy?: string;
+  resolvedAt?: string;
+}
+
+export interface Enquiry {
+  id: string;
+  at: string;
+  name: string;
+  email: string;
+  note: string;
+  businessId?: string;
+  status: "new" | "answered" | "closed";
 }
 
 export interface Seed {
@@ -209,4 +244,6 @@ export interface Seed {
   briefings: Briefing[];
   corrections: unknown[];
   disagreements: Disagreement[];
+  enquiries?: Enquiry[];
+  shortlists?: Record<string, Record<string, string[]>>;
 }
